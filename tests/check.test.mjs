@@ -2,7 +2,8 @@
 // 每个用例把仓库骨架复制到系统临时目录再改动，不改动仓库本身，也不在仓库里留下任何 skill。
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { cpSync, mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -91,7 +92,7 @@ test("skills/ 下的目录缺少 SKILL.md 时失败，且不计入 skill 数", (
     mkdirSync(join(dir, "skills", "broken"));
     const r = check(dir);
     assert.equal(r.ok, false);
-    assert.deepEqual(r.skills, []);
+    assert.deepEqual(r.skills, check(ROOT).skills);
     assert.ok(r.errors.some((e) => e.includes("skills/broken/SKILL.md 不存在")));
   }));
 
@@ -100,6 +101,14 @@ test("SKILL.md 没有 frontmatter 时失败", () =>
     mkdirSync(join(dir, "skills", "broken"));
     writeFileSync(join(dir, "skills", "broken", "SKILL.md"), "# no frontmatter\n");
     assert.ok(check(dir).errors.some((e) => e.includes("缺少 YAML frontmatter")));
+  }));
+
+test("从软链接路径运行时也会真正检查", () =>
+  withCopy((dir) => {
+    symlinkSync(ROOT, join(dir, "link"), "junction");
+    const r = spawnSync(process.execPath, [join(dir, "link", "scripts", "check.mjs")], { encoding: "utf8" });
+    assert.equal(r.status, 0);
+    assert.match(r.stdout, /检查通过/);
   }));
 
 test("name 规则", () => {

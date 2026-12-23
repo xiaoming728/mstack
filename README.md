@@ -2,7 +2,13 @@
 
 个人的 agent skills 集合，用来沉淀自己的开发工作流，计划兼容 Claude Code、Codex 等支持 Agent Skills 的工具。
 
-当前是骨架阶段：`skills/` 下还没有任何 skill。
+## Skills
+
+| 名称 | 做什么 |
+| --- | --- |
+| [spec](skills/spec/SKILL.md) | 把需求写成一份可直接开发的 `spec.md`：目标、功能地图、需求与验收、决策、技术设计、任务表。自带核对脚本，需要 Python 3.9 或更高版本 |
+
+做法参考了 [mattpocock/skills](https://github.com/mattpocock/skills) 的 to-spec、to-tickets、grilling 和 [cursor/plugins](https://github.com/cursor/plugins) 里 pstack 的 architect、figure-it-out。
 
 ## 目录
 
@@ -14,13 +20,13 @@ mstack/
 │   ├── plugin.json                # Claude Code 插件清单，内容必须与根目录 plugin.json 一致
 │   └── marketplace.json           # Claude Code 插件市场清单，指向仓库根目录这个插件
 ├── scripts/check.mjs              # 本地结构检查
-├── tests/check.test.mjs           # 检查脚本的回归测试
+├── tests/                         # 结构检查和各 skill 脚本的回归测试
 └── package.json                   # 只定义 npm 脚本，没有依赖
 ```
 
 ## 本地验证
 
-需要 Node.js 22 或更高版本，不需要安装任何依赖。
+需要 Node.js 22 和 Python 3.9 或更高版本，不需要安装任何依赖。
 
 ```bash
 npm run verify     # 结构检查 + 回归测试

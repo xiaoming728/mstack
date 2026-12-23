@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "mstack",
-  "version": "0.0.0",
-  "description": "个人 agent skills 集合（骨架阶段，暂无 skill）",
+  "version": "0.1.0",
+  "description": "个人 agent skills 集合：把需求写成可直接开发的 spec",
   "author": {
     "name": "xiaoming728"
   },

@@ -8,7 +8,7 @@
     {
       "name": "mstack",
       "source": "./",
-      "description": "个人 agent skills 集合（骨架阶段，暂无 skill）"
+      "description": "个人 agent skills 集合：把需求写成可直接开发的 spec"
     }
   ]
 }

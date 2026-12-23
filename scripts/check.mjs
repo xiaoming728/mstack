@@ -2,7 +2,7 @@
 // mstack 本地结构检查：零依赖，只用 Node 内置模块。
 // 用法：node scripts/check.mjs [仓库根目录]，默认是本脚本上一级目录。
 // 退出码：0 通过，1 有错误。零个 skill 是合法状态，但会明确报告"未加载任何 skill"。
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -133,7 +133,7 @@ export function check(root) {
   return { ok: errors.length === 0, errors, skills };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const root = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
   const { ok, errors, skills } = check(root);
   for (const e of errors) console.error(`FAIL ${e}`);
