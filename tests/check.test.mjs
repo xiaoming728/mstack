@@ -12,7 +12,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 function copyRepo() {
   const dir = mkdtempSync(join(tmpdir(), "mstack-check-"));
-  for (const p of ["skills", "plugin.json", ".claude-plugin"]) cpSync(join(ROOT, p), join(dir, p), { recursive: true });
+  for (const p of ["skills", "plugin.json", ".claude-plugin", "package.json"]) cpSync(join(ROOT, p), join(dir, p), { recursive: true });
   return dir;
 }
 
@@ -25,12 +25,40 @@ function withCopy(fn) {
   }
 }
 
-test("当前仓库：结构有效，skill 数为 0（合法空集）", () => {
+test("当前仓库：结构和清单有效", () => {
   const r = check(ROOT);
   assert.deepEqual(r.errors, []);
   assert.equal(r.ok, true);
-  assert.deepEqual(r.skills, []);
 });
+
+test("skills/ 为空目录时通过，skill 数为 0（合法空集）", () =>
+  withCopy((dir) => {
+    rmSync(join(dir, "skills"), { recursive: true });
+    mkdirSync(join(dir, "skills"));
+    const r = check(dir);
+    assert.deepEqual(r.errors, []);
+    assert.deepEqual(r.skills, []);
+  }));
+
+for (const file of ["plugin.json", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", "package.json"]) {
+  for (const literal of ["null", "false", "[]", "1"]) {
+    test(`${file} 是 JSON 字面量 ${literal} 时失败`, () =>
+      withCopy((dir) => {
+        writeFileSync(join(dir, file), literal);
+        const r = check(dir);
+        assert.equal(r.ok, false);
+        assert.ok(r.errors.some((e) => e.includes(`${file} 的顶层必须是 JSON 对象`)));
+      }));
+  }
+}
+
+test("缺少 package.json 或其中的 verify 脚本时失败", () =>
+  withCopy((dir) => {
+    writeFileSync(join(dir, "package.json"), JSON.stringify({ scripts: { check: "x", test: "x" } }));
+    assert.ok(check(dir).errors.some((e) => e.includes("scripts.verify")));
+    rmSync(join(dir, "package.json"));
+    assert.ok(check(dir).errors.some((e) => e.includes("缺少 package.json")));
+  }));
 
 test("缺少 skills/ 目录时失败", () =>
   withCopy((dir) => {

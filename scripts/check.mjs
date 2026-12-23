@@ -51,12 +51,19 @@ function readJson(root, rel, errors) {
     errors.push(`缺少 ${rel}`);
     return null;
   }
+  let value;
   try {
-    return JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, ""));
+    value = JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, ""));
   } catch (e) {
     errors.push(`${rel} 不是合法 JSON：${e.message}`);
     return null;
   }
+  // null、false、数组等合法 JSON 也要拦下，否则后面的字段校验会被整体跳过。
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    errors.push(`${rel} 的顶层必须是 JSON 对象`);
+    return null;
+  }
+  return value;
 }
 
 export function check(root) {
@@ -65,6 +72,13 @@ export function check(root) {
 
   const skillsDir = join(root, "skills");
   if (!existsSync(skillsDir) || !statSync(skillsDir).isDirectory()) errors.push("缺少 skills/ 目录");
+
+  const pkg = readJson(root, "package.json", errors);
+  if (pkg) {
+    for (const script of ["check", "test", "verify"]) {
+      if (typeof pkg.scripts?.[script] !== "string") errors.push(`package.json 缺少 scripts.${script}`);
+    }
+  }
 
   const plugin = readJson(root, "plugin.json", errors);
   const claudePlugin = readJson(root, ".claude-plugin/plugin.json", errors);

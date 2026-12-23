@@ -28,7 +28,7 @@ npm run check      # 只做结构检查
 npm test           # 只跑回归测试
 ```
 
-`npm run check` 检查必需的目录和清单是否齐全、两份 `plugin.json` 是否一致，以及 `skills/` 下每个 skill 的 `name`、`description` 是否符合 Agent Skills 规范（`name` 必须与目录名相同）。没有 skill 时会输出"0 个 skill（合法空集，未加载任何 skill）"；目录或清单缺失、格式错误时退出码为 1。
+`npm run check` 检查必需的目录和清单是否齐全（包括 `package.json` 里的 `check`、`test`、`verify` 三个脚本）、各清单顶层是否为 JSON 对象、两份 `plugin.json` 是否一致，以及 `skills/` 下每个 skill 的 `name`、`description` 是否符合 Agent Skills 规范（`name` 必须与目录名相同）。没有 skill 时会输出"0 个 skill（合法空集，未加载任何 skill）"；目录或清单缺失、格式错误时退出码为 1。
 
 装有 Claude Code 时，还可以运行 `claude plugin validate .` 校验清单格式。
 
