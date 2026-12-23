@@ -8,7 +8,7 @@
 | --- | --- |
 | [spec](skills/spec/SKILL.md) | 把需求写成一份可直接开发的 `spec.md`：目标、功能地图、需求与验收、决策、技术设计、任务表。自带核对脚本，需要 Python 3.9 或更高版本 |
 
-做法参考了 [mattpocock/skills](https://github.com/mattpocock/skills) 的 to-spec、to-tickets、grilling 和 [cursor/plugins](https://github.com/cursor/plugins) 里 pstack 的 architect、figure-it-out。
+做法参考了 [mattpocock/skills](https://github.com/mattpocock/skills) 的 to-spec、to-tickets、grilling 和 [cursor/plugins](https://github.com/cursor/plugins) 里 pstack 的 architect、figure-it-out、create-verification-skill。
 
 ## 目录
 

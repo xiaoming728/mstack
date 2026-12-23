@@ -12,12 +12,15 @@ TREE_LINE = re.compile(r"^[\s│|]*[├└]─+\s*(.+)$")
 TREE_TAG = re.compile(r"\[(新增|修改|删除|参考)[^\]]*\]")
 SKIP_DIRS = {".git", "node_modules", "dist", "build", "target", ".next", "coverage", "__pycache__", "vendor"}
 COLUMNS = {
+    "功能地图": ("子功能", "功能文件", "处理", "需求", "用户入口和看到的结果"),
     "需求表": ("编号", "类型", "处理", "需求", "验收"),
     "决策表": ("编号", "状态", "决策或问题", "依据"),
     "任务表": ("编号", "覆盖", "前置", "任务与产物", "可写范围", "验收命令与预期", "状态"),
 }
-ID_PATTERN = {"需求表": REQ, "决策表": r"D-\d+", "任务表": r"T-\d+"}
+ID_PATTERN = {"功能地图": r"[a-z0-9]+(?:-[a-z0-9]+)*", "需求表": REQ, "决策表": r"D-\d+", "任务表": r"T-\d+"}
+MAP_HEADINGS = ("Sub-features", "How to get to it (user POV)", "Driving it with", "Gotchas")
 ALLOWED = {
+    ("功能地图", "处理"): {"新增", "修改", "删除", "沿用"},
     ("需求表", "类型"): {"界面", "非界面"},
     ("需求表", "处理"): {"新增", "修改", "沿用", "延期"},
     ("决策表", "状态"): {"已定", "待定", "阻塞"},
@@ -84,6 +87,50 @@ def report(errors, label, ids):
         errors.append(f"{label}：{', '.join(sorted(ids))}")
 
 
+def check_feature_rows(features, reqs, map_dir, errors):
+    """功能地图一节：需求都落到子功能；已有的子功能能在仓库地图里找到。"""
+    linked = set().union(*(ids_in(r["需求"]) for r in features.values()))
+    report(errors, "「功能地图」没有落到子功能的需求", {i for i, r in reqs.items() if r["处理"] != "延期"} - linked)
+    report(errors, "「功能地图」有需求表没有的编号", linked - reqs.keys())
+    report(errors, "「功能地图」的功能文件应是单个 .md 文件名",
+           {f for f, r in features.items() if not re.fullmatch(r"`?[\w.-]+\.md`?", r["功能文件"])})
+    if map_dir:
+        known = {f for f, r in features.items() if f in sub_features(map_dir / r["功能文件"].strip("`"))}
+        report(errors, "标为修改、删除或沿用，但仓库功能地图里没有的子功能",
+               {f for f, r in features.items() if r["处理"] != "新增"} - known)
+        report(errors, "标为新增，但仓库功能地图里已有的子功能", {f for f, r in features.items() if r["处理"] == "新增"} & known)
+
+
+def sub_features(path):
+    if not path.is_file():
+        return set()
+    body = read_sections(path).get("Sub-features", [])
+    return {m.group(1) for line in body if (m := re.match(r"\s*[-*]\s+`([^`]+)`", line))}
+
+
+def check_map_updated(features, map_dir, errors):
+    """开发完成后：仓库功能地图已跟着更新。只能查有没有，写得对不对要靠真实操作。"""
+    index = map_dir / "README.md"
+    if not index.is_file():
+        errors.append(f"缺少功能地图索引：{index}")
+        return
+    links = index.read_text(encoding="utf-8")
+    for name in sorted({r["功能文件"].strip("`") for r in features.values() if r["处理"] != "删除"}):
+        path = map_dir / name
+        if not path.is_file():
+            errors.append(f"功能地图缺少文件：{path}")
+            continue
+        titles = list(read_sections(path))
+        if len(titles) < 4 or not all(t.startswith(h) for t, h in zip(titles, MAP_HEADINGS)):
+            errors.append(f"{name} 前四节应依次为：{' / '.join(MAP_HEADINGS)}")
+        if name not in links:
+            errors.append(f"功能地图索引里没有 {name}")
+    for feature, row in features.items():
+        exists = feature in sub_features(map_dir / row["功能文件"].strip("`"))
+        if exists == (row["处理"] == "删除"):
+            errors.append(f"功能地图没有跟着更新：{feature}（{row['处理']}，{row['功能文件']}）")
+
+
 def check_map(sections, title, reqs, errors, tasks=None):
     # 去掉文件名，免得 audit_R-001.test.ts 这类路径冒充编号。
     text = re.sub(r"[\w.-]+\.[A-Za-z]\w*", " ", "\n".join(sections.get(title, [])))
@@ -106,7 +153,6 @@ def check_need(sections, reqs, prototypes, errors):
         errors.append("缺少「规则与权限」（没有特殊要求就写「沿用项目现有规则」）")
     if not reqs:
         errors.append("「需求表」没有需求")
-    check_map(sections, "功能地图", reqs, errors)
     if prototypes:
         tagged = set()
         for path in prototypes:
@@ -127,11 +173,15 @@ def check_tree(lines, errors):
             errors.append(f"文件树每行写一个文件并标 [新增]/[修改]/[删除]/[参考]：{entry}")
 
 
-def check_full(sections, reqs, decisions, tasks, errors):
+def check_full(sections, reqs, features, decisions, tasks, errors):
     """返回可并行的执行波次。"""
     report(errors, "还有阻塞的决策，不能定稿", {i for i, d in decisions.items() if d["状态"] == "阻塞"})
     check_tree(sections.get("技术设计", []), errors)
     check_map(sections, "实现地图", reqs, errors, tasks)
+    paths = " ".join(r["可写范围"] for r in tasks.values())
+    report(errors, "没有任务负责更新的功能地图文件（写进可写范围）",
+           {r["功能文件"].strip("`") for r in features.values() if r["处理"] != "沿用"
+            and not re.search(rf"(?<![\w.-]){re.escape(r['功能文件'].strip('`'))}", paths)})
     if not tasks:
         errors.append("「任务表」没有任务")
     covers = {t: set(ids_in(r["覆盖"])) for t, r in tasks.items()}
@@ -179,20 +229,26 @@ def main():
     parser.add_argument("spec", type=Path)
     parser.add_argument("--prototype", type=Path, nargs="+", default=[])
     parser.add_argument("--code", type=Path, nargs="+", default=[])
+    parser.add_argument("--map", type=Path, help="仓库功能地图目录，如 .agents/skills/verify-app/features")
     args = parser.parse_args()
-    if args.stage == "impl" and not args.code:
-        parser.error("impl 需要 --code（源码和测试目录）")
+    if args.stage == "impl" and not (args.code and args.map):
+        parser.error("impl 需要 --code（源码和测试目录）和 --map（仓库功能地图目录）")
+    if args.map and args.stage != "impl" and not (args.map / "README.md").is_file():
+        parser.error(f"--map 下没有 README.md：{args.map}（仓库还没有功能地图时省略 --map）")
 
     errors, waves = [], []
     try:
         sections = read_sections(args.spec)
         reqs = read_table(sections, "需求表", errors)
         decisions = read_table(sections, "决策表", errors)
+        features = read_table(sections, "功能地图", errors)
         check_need(sections, reqs, args.prototype, errors)
+        check_feature_rows(features, reqs, args.map if args.stage != "impl" else None, errors)
         if args.stage == "full":
-            waves = check_full(sections, reqs, decisions, read_table(sections, "任务表", errors), errors)
+            waves = check_full(sections, reqs, features, decisions, read_table(sections, "任务表", errors), errors)
         elif args.stage == "impl":
             check_impl(reqs, args.code, errors)
+            check_map_updated(features, args.map, errors)
     except (OSError, ValueError) as error:
         errors.append(str(error))
     if errors:
