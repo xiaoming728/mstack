@@ -1,0 +1,14 @@
+{
+  "name": "xiaoming728-mstack",
+  "description": "xiaoming728 的个人 agent skills 插件市场",
+  "owner": {
+    "name": "xiaoming728"
+  },
+  "plugins": [
+    {
+      "name": "mstack",
+      "source": "./",
+      "description": "个人 agent skills 集合（骨架阶段，暂无 skill）"
+    }
+  ]
+}

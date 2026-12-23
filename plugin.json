@@ -1,0 +1,10 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mstack",
+  "version": "0.0.0",
+  "description": "个人 agent skills 集合（骨架阶段，暂无 skill）",
+  "author": {
+    "name": "xiaoming728"
+  },
+  "repository": "https://github.com/xiaoming728/mstack"
+}

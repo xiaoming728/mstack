@@ -1,0 +1,93 @@
+// mstack 结构检查的回归测试：零依赖，用 node --test 运行。
+// 每个用例把仓库骨架复制到系统临时目录再改动，不改动仓库本身，也不在仓库里留下任何 skill。
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { check, checkDescription, checkName, parseFrontmatter } from "../scripts/check.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+function copyRepo() {
+  const dir = mkdtempSync(join(tmpdir(), "mstack-check-"));
+  for (const p of ["skills", "plugin.json", ".claude-plugin"]) cpSync(join(ROOT, p), join(dir, p), { recursive: true });
+  return dir;
+}
+
+function withCopy(fn) {
+  const dir = copyRepo();
+  try {
+    return fn(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("当前仓库：结构有效，skill 数为 0（合法空集）", () => {
+  const r = check(ROOT);
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.skills, []);
+});
+
+test("缺少 skills/ 目录时失败", () =>
+  withCopy((dir) => {
+    rmSync(join(dir, "skills"), { recursive: true });
+    const r = check(dir);
+    assert.equal(r.ok, false);
+    assert.ok(r.errors.some((e) => e.includes("skills/")));
+  }));
+
+test("缺少根目录 plugin.json 时失败", () =>
+  withCopy((dir) => {
+    rmSync(join(dir, "plugin.json"));
+    assert.ok(check(dir).errors.some((e) => e.includes("缺少 plugin.json")));
+  }));
+
+test("清单不是合法 JSON 时失败", () =>
+  withCopy((dir) => {
+    writeFileSync(join(dir, ".claude-plugin", "marketplace.json"), "{");
+    assert.ok(check(dir).errors.some((e) => e.includes("不是合法 JSON")));
+  }));
+
+test("两份 plugin.json 不一致时失败", () =>
+  withCopy((dir) => {
+    writeFileSync(join(dir, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "other", version: "0.0.0" }));
+    assert.ok(check(dir).errors.some((e) => e.includes("不一致")));
+  }));
+
+test("skills/ 下的目录缺少 SKILL.md 时失败，且不计入 skill 数", () =>
+  withCopy((dir) => {
+    mkdirSync(join(dir, "skills", "broken"));
+    const r = check(dir);
+    assert.equal(r.ok, false);
+    assert.deepEqual(r.skills, []);
+    assert.ok(r.errors.some((e) => e.includes("skills/broken/SKILL.md 不存在")));
+  }));
+
+test("SKILL.md 没有 frontmatter 时失败", () =>
+  withCopy((dir) => {
+    mkdirSync(join(dir, "skills", "broken"));
+    writeFileSync(join(dir, "skills", "broken", "SKILL.md"), "# no frontmatter\n");
+    assert.ok(check(dir).errors.some((e) => e.includes("缺少 YAML frontmatter")));
+  }));
+
+test("name 规则", () => {
+  assert.equal(checkName("a-b1"), null);
+  for (const bad of ["", "A", "-a", "a-", "a--b", "a_b", "x".repeat(65)]) assert.notEqual(checkName(bad), null, bad);
+});
+
+test("description 规则", () => {
+  assert.equal(checkDescription("x"), null);
+  assert.notEqual(checkDescription(""), null);
+  assert.notEqual(checkDescription("x".repeat(1025)), null);
+});
+
+test("frontmatter 解析支持单行值、引号和 >- 多行块", () => {
+  const fm = parseFrontmatter('---\nname: "a-b"\ndescription: >-\n  first line\n  second line\n---\nbody\n');
+  assert.equal(fm.name, "a-b");
+  assert.equal(fm.description, "first line second line");
+  assert.equal(parseFrontmatter("no frontmatter"), null);
+});

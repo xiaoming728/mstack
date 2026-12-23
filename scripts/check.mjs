@@ -1,0 +1,135 @@
+#!/usr/bin/env node
+// mstack 本地结构检查：零依赖，只用 Node 内置模块。
+// 用法：node scripts/check.mjs [仓库根目录]，默认是本脚本上一级目录。
+// 退出码：0 通过，1 有错误。零个 skill 是合法状态，但会明确报告"未加载任何 skill"。
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// Agent Skills 规范（agentskills.io/specification）：name 1–64 位小写字母、数字、单个连字符，不以连字符开头或结尾，且等于目录名。
+const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const PLUGIN_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json";
+
+export function checkName(name) {
+  if (typeof name !== "string" || name.length === 0) return "name 为空";
+  if (name.length > 64) return "name 超过 64 个字符";
+  if (!NAME.test(name)) return "name 只能用小写字母、数字和单个连字符，且不能以连字符开头或结尾";
+  return null;
+}
+
+export function checkDescription(description) {
+  if (typeof description !== "string" || description.trim().length === 0) return "description 为空";
+  if (description.length > 1024) return "description 超过 1024 个字符";
+  return null;
+}
+
+// 只解析 SKILL.md 开头的 frontmatter 里 name 和 description 两个字段（支持单行值和 >- / | 多行块）。
+export function parseFrontmatter(text) {
+  const m = text.replace(/^\uFEFF/, "").match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  if (!m) return null;
+  const lines = m[1].split(/\r?\n/);
+  const out = {};
+  for (let i = 0; i < lines.length; i++) {
+    const kv = lines[i].match(/^([A-Za-z][\w-]*):\s*(.*)$/);
+    if (!kv) continue;
+    let value = kv[2].trim();
+    if (/^[>|][-+]?$/.test(value)) {
+      const block = [];
+      while (i + 1 < lines.length && (/^\s+\S/.test(lines[i + 1]) || lines[i + 1].trim() === "")) block.push(lines[++i].trim());
+      value = block.join(value.startsWith(">") ? " " : "\n").trim();
+    } else {
+      value = value.replace(/^(["'])(.*)\1$/, "$2");
+    }
+    out[kv[1]] = value;
+  }
+  return out;
+}
+
+function readJson(root, rel, errors) {
+  const path = join(root, rel);
+  if (!existsSync(path)) {
+    errors.push(`缺少 ${rel}`);
+    return null;
+  }
+  try {
+    return JSON.parse(readFileSync(path, "utf8").replace(/^\uFEFF/, ""));
+  } catch (e) {
+    errors.push(`${rel} 不是合法 JSON：${e.message}`);
+    return null;
+  }
+}
+
+export function check(root) {
+  const errors = [];
+  const skills = [];
+
+  const skillsDir = join(root, "skills");
+  if (!existsSync(skillsDir) || !statSync(skillsDir).isDirectory()) errors.push("缺少 skills/ 目录");
+
+  const plugin = readJson(root, "plugin.json", errors);
+  const claudePlugin = readJson(root, ".claude-plugin/plugin.json", errors);
+  const marketplace = readJson(root, ".claude-plugin/marketplace.json", errors);
+
+  if (plugin) {
+    if (plugin.$schema !== PLUGIN_SCHEMA) errors.push(`plugin.json 的 $schema 应为 ${PLUGIN_SCHEMA}`);
+    const err = checkName(plugin.name);
+    if (err) errors.push(`plugin.json：${err}`);
+    if (typeof plugin.version !== "string" || plugin.version === "") errors.push("plugin.json 缺少 version");
+  }
+  if (plugin && claudePlugin && JSON.stringify(plugin) !== JSON.stringify(claudePlugin)) {
+    errors.push(".claude-plugin/plugin.json 与根目录 plugin.json 内容不一致");
+  }
+  if (marketplace) {
+    const err = checkName(marketplace.name);
+    if (err) errors.push(`marketplace.json：${err}`);
+    if (!marketplace.owner || typeof marketplace.owner.name !== "string") errors.push("marketplace.json 缺少 owner.name");
+    const entries = Array.isArray(marketplace.plugins) ? marketplace.plugins : [];
+    if (entries.length === 0) errors.push("marketplace.json 的 plugins 为空");
+    for (const entry of entries) {
+      if (plugin && entry.name !== plugin.name) errors.push(`marketplace.json 条目 ${entry.name} 与 plugin.json 的 name ${plugin.name} 不一致`);
+      if (typeof entry.source !== "string" || !entry.source.startsWith("./") || entry.source.includes("..")) {
+        errors.push(`marketplace.json 条目 ${entry.name} 的 source 应为以 ./ 开头、不含 .. 的相对路径`);
+      }
+    }
+  }
+
+  if (existsSync(skillsDir) && statSync(skillsDir).isDirectory()) {
+    for (const entry of readdirSync(skillsDir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue; // 允许 .gitkeep 之类的占位文件
+      const rel = `skills/${entry.name}/SKILL.md`;
+      const path = join(skillsDir, entry.name, "SKILL.md");
+      if (!existsSync(path)) {
+        errors.push(`${rel} 不存在`);
+        continue;
+      }
+      const fm = parseFrontmatter(readFileSync(path, "utf8"));
+      if (!fm) {
+        errors.push(`${rel} 缺少 YAML frontmatter`);
+        continue;
+      }
+      const nameErr = checkName(fm.name);
+      if (nameErr) errors.push(`${rel}：${nameErr}`);
+      else if (fm.name !== entry.name) errors.push(`${rel}：name "${fm.name}" 与目录名 "${entry.name}" 不一致`);
+      const descErr = checkDescription(fm.description);
+      if (descErr) errors.push(`${rel}：${descErr}`);
+      if (!nameErr && !descErr && fm.name === entry.name) skills.push(entry.name);
+    }
+  }
+
+  return { ok: errors.length === 0, errors, skills };
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const root = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
+  const { ok, errors, skills } = check(root);
+  for (const e of errors) console.error(`FAIL ${e}`);
+  if (!ok) {
+    console.error(`检查未通过：${errors.length} 个错误`);
+    process.exit(1);
+  }
+  console.log(
+    skills.length === 0
+      ? "检查通过：结构和清单有效；skills/ 下有 0 个 skill（合法空集，未加载任何 skill）"
+      : `检查通过：结构和清单有效；${skills.length} 个 skill 校验通过：${skills.join(", ")}`,
+  );
+}
