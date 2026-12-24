@@ -6,9 +6,33 @@
 
 | 名称 | 做什么 |
 | --- | --- |
-| [spec](skills/spec/SKILL.md) | 把需求写成一份可直接开发的 `spec.md`：目标、功能地图、需求与验收、决策、技术设计、任务表。自带核对脚本，需要 Python 3.9 或更高版本 |
+| [think](skills/think/SKILL.md) | 入口之一：想法还没定方向时，查清现状、补齐缺口，给出一个能拍板的方案 |
+| [grill](skills/grill/SKILL.md) | 先复述目标，再分轮追问，产出决策表 |
+| [reframe](skills/reframe/SKILL.md) | 说不清要什么时，找到专业术语和成熟做法，改写需求 |
+| [research](skills/research/SKILL.md) | 查一手来源，写一页带出处的结论 |
+| [define](skills/define/SKILL.md) | 定义业务概念、数字口径、规则和状态，写进项目词汇表 |
+| [prototype](skills/prototype/SKILL.md) | 做能点能试的原型：比界面、试逻辑，或交接给开发 |
+| [spec](skills/spec/SKILL.md) | 入口之二：把需求写成一份可直接开发的 `spec.md`：目标、功能地图、需求与验收、决策、技术设计、任务表。自带核对脚本 |
+| [unslop](skills/unslop/SKILL.md) | 去掉文字里的 AI 腔，其他技能交付文档前都可以调用。自带检查脚本 |
 
-做法参考了 [mattpocock/skills](https://github.com/mattpocock/skills) 的 to-spec、to-tickets、grilling 和 [cursor/plugins](https://github.com/cursor/plugins) 里 pstack 的 architect、figure-it-out、create-verification-skill。
+`think` 按缺口调用 `reframe`、`research`、`grill`、`define`、`prototype`，方案拍板后接 `spec`。每个技能也能单独点名用。检查脚本需要 Python 3.9 或更高版本。
+
+## 参考来源
+
+都是读过原文后重新写的，没有整段照搬：
+
+| 技能 | 参考 |
+| --- | --- |
+| think | [Waza](https://github.com/tw93/Waza) think、[superpowers](https://github.com/obra/superpowers) brainstorming |
+| grill | [mattpocock/skills](https://github.com/mattpocock/skills) grilling、to-questionnaire，pstack in-your-own-words |
+| reframe | pstack reframe、sharpen |
+| research | mattpocock/skills research，pstack how、why，Waza learn |
+| define | mattpocock/skills domain-modeling |
+| prototype | mattpocock/skills prototype，[anthropics/skills](https://github.com/anthropics/skills) frontend-design（Apache-2.0） |
+| spec | mattpocock/skills to-spec、to-tickets、grilling，pstack architect、figure-it-out、create-verification-skill |
+| unslop | pstack unslop，Waza write |
+
+pstack 在 [cursor/plugins](https://github.com/cursor/plugins)。除注明的以外都是 MIT 许可证。
 
 ## 目录
 
