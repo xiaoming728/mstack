@@ -45,6 +45,15 @@ export function parseFrontmatter(text) {
   return out;
 }
 
+// 技能改名后最容易漏改的是链接：SKILL.md 和 README 里的相对链接必须指向存在的文件。
+function checkLinks(root, rel, errors) {
+  const path = join(root, rel);
+  if (!existsSync(path)) return;
+  for (const [, target] of readFileSync(path, "utf8").matchAll(/\]\((?![a-z]+:|#)([^)#\s]+)[^)]*\)/g)) {
+    if (!existsSync(join(dirname(path), target))) errors.push(`${rel} 的链接指向不存在的文件：${target}`);
+  }
+}
+
 function readJson(root, rel, errors) {
   const path = join(root, rel);
   if (!existsSync(path)) {
@@ -116,6 +125,7 @@ export function check(root) {
         errors.push(`${rel} 不存在`);
         continue;
       }
+      checkLinks(root, rel, errors);
       const fm = parseFrontmatter(readFileSync(path, "utf8"));
       if (!fm) {
         errors.push(`${rel} 缺少 YAML frontmatter`);
@@ -129,6 +139,8 @@ export function check(root) {
       if (!nameErr && !descErr && fm.name === entry.name) skills.push(entry.name);
     }
   }
+
+  checkLinks(root, "README.md", errors);
 
   return { ok: errors.length === 0, errors, skills };
 }

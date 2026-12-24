@@ -8,7 +8,7 @@
     {
       "name": "mstack",
       "source": "./",
-      "description": "个人 agent skills 集合：把需求写成可直接开发的 spec"
+      "description": "个人 agent skills 集合：想清楚需求，写成 spec，再开发、审查和验收"
     }
   ]
 }

@@ -41,6 +41,16 @@ test("skills/ 为空目录时通过，skill 数为 0（合法空集）", () =>
     assert.deepEqual(r.skills, []);
   }));
 
+test("SKILL.md 或 README 的链接断了时失败", () =>
+  withCopy((dir) => {
+    rmSync(join(dir, "skills/spec/references/feature-map.md"));
+    writeFileSync(join(dir, "README.md"), "[旧名](skills/old/SKILL.md) [外部](https://a.com/x) [段落](#x)");
+    const { errors } = check(dir);
+    assert.ok(errors.includes("skills/map/SKILL.md 的链接指向不存在的文件：../spec/references/feature-map.md"), errors.join("\n"));
+    assert.ok(errors.includes("skills/spec/SKILL.md 的链接指向不存在的文件：references/feature-map.md"));
+    assert.equal(errors.filter((e) => e.startsWith("README.md")).length, 1);
+  }));
+
 for (const file of ["plugin.json", ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json", "package.json"]) {
   for (const literal of ["null", "false", "[]", "1"]) {
     test(`${file} 是 JSON 字面量 ${literal} 时失败`, () =>
