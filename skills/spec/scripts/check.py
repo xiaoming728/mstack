@@ -178,10 +178,6 @@ def check_full(sections, reqs, features, decisions, tasks, errors):
     report(errors, "还有阻塞的决策，不能定稿", {i for i, d in decisions.items() if d["状态"] == "阻塞"})
     check_tree(sections.get("技术设计", []), errors)
     check_map(sections, "实现地图", reqs, errors, tasks)
-    paths = " ".join(r["可写范围"] for r in tasks.values())
-    report(errors, "没有任务负责更新的功能地图文件（写进可写范围）",
-           {r["功能文件"].strip("`") for r in features.values() if r["处理"] != "沿用"
-            and not re.search(rf"(?<![\w.-]){re.escape(r['功能文件'].strip('`'))}", paths)})
     if not tasks:
         errors.append("「任务表」没有任务")
     covers = {t: set(ids_in(r["覆盖"])) for t, r in tasks.items()}
@@ -231,8 +227,8 @@ def main():
     parser.add_argument("--code", type=Path, nargs="+", default=[])
     parser.add_argument("--map", type=Path, help="仓库功能地图目录，如 docs/map/features")
     args = parser.parse_args()
-    if args.stage == "impl" and not (args.code and args.map):
-        parser.error("impl 需要 --code（源码和测试目录）和 --map（仓库功能地图目录）")
+    if args.stage == "impl" and not args.code:
+        parser.error("impl 需要 --code（源码和测试目录）；核对功能地图时可另传 --map")
     if args.map and args.stage != "impl" and not (args.map / "README.md").is_file():
         parser.error(f"--map 下没有 README.md：{args.map}（仓库还没有功能地图时省略 --map）")
 
@@ -248,7 +244,8 @@ def main():
             waves = check_full(sections, reqs, features, decisions, read_table(sections, "任务表", errors), errors)
         elif args.stage == "impl":
             check_impl(reqs, args.code, errors)
-            check_map_updated(features, args.map, errors)
+            if args.map:
+                check_map_updated(features, args.map, errors)
     except (OSError, ValueError) as error:
         errors.append(str(error))
     if errors:

@@ -44,7 +44,7 @@ CASES = [
     ("need", swap("## 功能地图", "## 地图"), [], {}, "「功能地图」缺失"),
     ("need", swap(ROW, ""), [], {}, "没有落到子功能的需求：R-002"),
     ("need", swap(ROW, ROW.replace("R-002", "R-002 R-009")), [], {}, "「功能地图」有需求表没有的编号：R-009"),
-    ("full", swap("features/project-search.md", "features/x.md"), [], {}, "没有任务负责更新的功能地图文件"),
+    ("impl", GOOD, ["--code", "a.ts"], {"a.ts": "R-001"}, None),
     ("impl", GOOD, ["--code", "a.ts", *MAP], {"a.ts": "R-001", **BEFORE}, "功能地图缺少文件"),
     ("impl", GOOD, ["--code", "a.ts", *MAP], {"a.ts": "R-001", **AFTER, "m/project-search.md": PAGE % "old"}, "没有跟着更新：search-clear"),
     ("impl", GOOD, ["--code", "a.ts", *MAP], {"a.ts": "R-001", **AFTER, "m/README.md": "audit.md"}, "索引里没有 project-search.md"),

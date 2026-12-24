@@ -126,7 +126,7 @@ Most coding-agent failures fall into three buckets:
 
 | Skill | Say | What it does |
 | --- | --- | --- |
-| [build](skills/build/SKILL.md) | "start building from spec" / "do T-002" | **Entry.** Executes the `spec.md` task table in order, runs tests, updates progress and feature maps, then hands off to review and verification. |
+| [build](skills/build/SKILL.md) | "start building from spec" / "do T-002" | **Entry.** Executes the `spec.md` task table in order, runs tests, updates progress, hands off to review and verification, and asks before updating the feature map. |
 | [design](skills/design/SKILL.md) | "design the interface first" / "compare architectures" | Defines module boundaries, interfaces, and data structures before coding; compares at least two distinct designs for non-trivial changes. |
 | [tdd](skills/tdd/SKILL.md) | "use TDD" / "write a failing test first" | Writes a failing behavior test from requirements first, then minimal code to pass, one behavior at a time. |
 | [debug](skills/debug/SKILL.md) | "debug this error" / "find why X is slow" | Builds a reliable reproduction command first, narrows down the root cause with evidence, then fixes and locks it with a regression test. |
@@ -139,7 +139,7 @@ Most coding-agent failures fall into three buckets:
 
 - **`think`** calls `reframe`, `research`, `grill`, `define`, and `demo` based on what is missing, then hands off to `spec`.
 - **`spec`** calls `grill`, `define`, `demo`, `unslop`, and references the feature map maintained by `map`, then hands off to `build`.
-- **`build`** calls `design`, `tdd`, and `debug` as needed, checks shared changes with `impact`, updates the feature map, and finishes with `review` and `verify`.
+- **`build`** calls `design`, `tdd`, and `debug` as needed, checks shared changes with `impact`, finishes with `review` and `verify`, and asks whether to update the feature map via `map`.
 
 If a referenced skill is not installed, the calling skill carries out that step directly instead of failing.
 

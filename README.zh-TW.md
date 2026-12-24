@@ -126,7 +126,7 @@ cp -R mstack/skills/* ~/.agents/skills/   # 共用技能目錄
 
 | 技能 | 平常怎麼說 | 做什麼 |
 | --- | --- | --- |
-| [build](skills/build/SKILL.md) | 「照 spec 開始開發」 / 「做 T-002」 | **入口**。按 `spec.md` 任務表逐項開發、測試、更新進度與地圖，再交審查與驗收。 |
+| [build](skills/build/SKILL.md) | 「照 spec 開始開發」 / 「做 T-002」 | **入口**。按 `spec.md` 任務表逐項開發、測試、更新進度，交審查與驗收，最後詢問是否用 `map` 更新功能地圖。 |
 | [design](skills/design/SKILL.md) | 「先定介面與資料結構」 / 「比較兩種架構」 | 寫碼前定下模組邊界、介面與資料結構，非小改至少比較兩種結構。 |
 | [tdd](skills/tdd/SKILL.md) | 「用 TDD 做」 / 「先寫測試再改」 | 先寫會失敗的行為測試，再寫剛好通過的程式碼，一次處理一個行為。 |
 | [debug](skills/debug/SKILL.md) | 「查一下報錯」 / 「為什麼變慢了」 | 先建立可穩定重現的指令，用證據找根因，修復後補回歸測試。 |
@@ -139,7 +139,7 @@ cp -R mstack/skills/* ~/.agents/skills/   # 共用技能目錄
 
 - **`think`** 依缺口呼叫 `reframe`、`research`、`grill`、`define`、`demo`，拍板後接 `spec`。
 - **`spec`** 依需要呼叫 `grill`、`define`、`demo`、`unslop`，讀取 `map` 維護的功能地圖，定稿後接 `build`。
-- **`build`** 實作時按需呼叫 `design`、`tdd`、`debug`，改動共用介面或資料格式時加跑 `impact`，同步更新地圖，最後依序交給 `review` 與 `verify`。
+- **`build`** 實作時按需呼叫 `design`、`tdd`、`debug`，改動共用介面或資料格式時加跑 `impact`，依序交給 `review` 與 `verify`，交付時詢問是否呼叫 `map` 更新功能地圖。
 
 ## 會在你的專案裡落地哪些檔案
 
