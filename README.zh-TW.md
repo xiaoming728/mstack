@@ -193,3 +193,7 @@ npm test           # 只執行回歸測試
 ## 參考來源
 
 所有技能皆在研讀上游原文後依同一套工作流重新撰寫，詳見英文版 [README.md](README.md#credits--references) 與簡體中文版 [README.zh-CN.md](README.zh-CN.md#参考来源)。
+
+## 授權條款
+
+[MIT](LICENSE)

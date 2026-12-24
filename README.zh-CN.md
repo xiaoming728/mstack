@@ -234,3 +234,7 @@ claude plugin validate .
 | map | pstack `create-verification-skill`、`maintain-verification-skill` |
 
 `pstack` 位于 [cursor/plugins](https://github.com/cursor/plugins)。除注明外，参考项目均为 MIT 许可证。
+
+## 许可证
+
+[MIT](LICENSE)

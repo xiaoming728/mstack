@@ -236,3 +236,7 @@ Every skill in mstack was written from scratch after studying the originals and 
 | map | pstack `create-verification-skill`, `maintain-verification-skill` |
 
 `pstack` lives in [cursor/plugins](https://github.com/cursor/plugins). Referenced upstream projects are MIT-licensed unless noted otherwise.
+
+## License
+
+[MIT](LICENSE)
