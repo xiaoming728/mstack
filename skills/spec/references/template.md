@@ -17,7 +17,7 @@
 
 ## 功能地图
 
-地图：`.agents/skills/verify-demo/features/README.md`
+地图：`docs/map/features/README.md`
 
 | 子功能 | 功能文件 | 处理 | 需求 | 用户入口和看到的结果 |
 | --- | --- | --- | --- | --- |
@@ -69,7 +69,7 @@ frontend/
 
 | 编号 | 覆盖 | 前置 | 任务与产物 | 可写范围 | 验收命令与预期 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- |
-| T-001 | R-001 | 无 | 先写清空的失败测试，再实现按钮（加 `data-req="R-001"`）和 clearFilters()，并更新功能地图：新建 project-search.md，四节标题依次为 `Sub-features`、`How to get to it (user POV)`、`Driving it with <工具>`、`Gotchas` | frontend/Search.ts、frontend/Search.test.ts、.agents/skills/verify-demo/features/project-search.md、.agents/skills/verify-demo/features/README.md | `npm test -- Search` 全部通过 | 待做 |
+| T-001 | R-001 | 无 | 先写清空的失败测试，再实现按钮（加 `data-req="R-001"`）和 clearFilters()，并更新功能地图：新建 project-search.md，四节标题依次为 `Sub-features`、`How to get to it (user POV)`、`Driving it with <工具>`、`Gotchas` | frontend/Search.ts、frontend/Search.test.ts、docs/map/features/project-search.md、docs/map/features/README.md | `npm test -- Search` 全部通过 | 待做 |
 
 ## 风险与上线（按需）
 

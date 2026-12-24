@@ -143,7 +143,7 @@ cp -R mstack/skills/* ~/.agents/skills/   # 共用技能目錄
 
 ## 會在你的專案裡落地哪些檔案
 
-這些檔案都是按需建立的，用到對應技能才會產生，不會先鋪一堆空目錄。若專案已有自己的文件、詞彙表或驗收目錄（例如 `.claude/skills/verify-*/`），會優先沿用現有約定。
+這些檔案都是按需建立的，用到對應技能才會產生，不會先鋪一堆空目錄。若專案已有自己的文件、詞彙表或功能地圖（例如 `.agents/skills/verify-*/`），會優先沿用現有約定。
 
 ```text
 your-project/
@@ -157,15 +157,13 @@ your-project/
 │   ├── research/
 │   │   └── 2026-12-24-paynow-reconciliation/     # research：依日期與主題分目錄（僅要口頭回答時不建檔）
 │   │       └── paynow-reconciliation.md          #   一頁附出處的調研結論（補充資料、腳本可同放該目錄）
-│   └── adr/
-│       └── 0001-order-timeout-45m.md             # define：難反悔、有替代方案的關鍵決定（僅必要時建立）
-├── .agents/
-│   └── skills/
-│       └── verify-<app>/                         # map / spec / build：長期維護的驗收入口與功能地圖
-│           ├── SKILL.md                          #   啟動、自檢、操作、取證與清理指令
-│           └── features/
-│               ├── README.md                     #   功能索引與跨功能已知問題
-│               └── order-list.md                 #   子功能列表、使用者路徑、操作步驟與 Gotchas
+│   ├── adr/
+│   │   └── 0001-order-timeout-45m.md             # define：難反悔、有替代方案的關鍵決定（僅必要時建立）
+│   └── map/                                      # map / spec / build：長期維護的驗收入口與功能地圖（不另建專案 skill）
+│       ├── README.md                             #   啟動、自檢、操作、取證與清理指令
+│       └── features/
+│           ├── README.md                         #   功能索引與跨功能已知問題
+│           └── order-list.md                     #   子功能列表、使用者路徑、操作步驟與 Gotchas
 └── src/ & tests/                                 # build / tdd / debug：正式程式碼與附帶 R-001 編號的測試
 ```
 

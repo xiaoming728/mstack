@@ -145,7 +145,7 @@ If a referenced skill is not installed, the calling skill carries out that step 
 
 ## What Gets Created in Your Repo
 
-Files are created on demand when you run the matching skill. If your repository already has its own docs, glossary, or verification directory (such as `.claude/skills/verify-*/`), mstack reuses your existing layout.
+Files are created on demand when you run the matching skill. If your repository already has its own docs, glossary, or verification map (such as `.agents/skills/verify-*/`), mstack reuses your existing layout.
 
 ```text
 your-project/
@@ -159,15 +159,13 @@ your-project/
 │   ├── research/
 │   │   └── 2026-12-24-paynow-reconciliation/     # research: one folder per topic (skipped if you only asked for a chat reply)
 │   │       └── paynow-reconciliation.md          #   one-page cited brief (plus any supporting notes or scripts)
-│   └── adr/
-│       └── 0001-order-timeout-45m.md             # define: hard-to-reverse decisions (created only when warranted)
-├── .agents/
-│   └── skills/
-│       └── verify-<app>/                         # map / spec / build: long-lived verification guide and feature map
-│           ├── SKILL.md                          #   start, health-check, drive, evidence, and cleanup commands
-│           └── features/
-│               ├── README.md                     #   feature index and cross-feature known issues
-│               └── order-list.md                 #   sub-features, user POV entry, driving steps, and gotchas
+│   ├── adr/
+│   │   └── 0001-order-timeout-45m.md             # define: hard-to-reverse decisions (created only when warranted)
+│   └── map/                                      # map / spec / build: long-lived verification guide and feature map
+│       ├── README.md                             #   start, health-check, drive, evidence, and cleanup commands
+│       └── features/
+│           ├── README.md                         #   feature index and cross-feature known issues
+│           └── order-list.md                     #   sub-features, user POV entry, driving steps, and gotchas
 └── src/ & tests/                                 # build / tdd / debug: application code and tests tagged with R-001 IDs
 ```
 

@@ -4,9 +4,9 @@
 
 ## 位置
 
-先找现成的：`.agents/skills/verify-*/features/README.md`，再看 `.claude/skills/`、`.cursor/skills/` 下同样的路径。仓库自己的格式和检查脚本优先。
+先找现成的：`docs/map/features/README.md`，再兼容老项目已有的 `.agents/skills/verify-*/features/README.md`、`.claude/skills/`、`.cursor/skills/` 下同样的路径。仓库自己的格式和检查脚本优先。
 
-都没有时，本次建在 `.agents/skills/verify-<应用名>/features/`，只写这次碰到的功能，不补全整个应用。想要完整的启动、操作和取证流程，或日后核对地图有没有过时，用 `map`。
+都没有时，本次建在 `docs/map/features/`（不新建项目级 skill），只写这次碰到的功能，不补全整个应用。想要完整的启动、操作和取证流程，或日后核对地图有没有过时，用 `map`。
 
 ## README.md：索引
 

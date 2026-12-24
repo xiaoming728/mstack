@@ -229,7 +229,7 @@ def main():
     parser.add_argument("spec", type=Path)
     parser.add_argument("--prototype", type=Path, nargs="+", default=[])
     parser.add_argument("--code", type=Path, nargs="+", default=[])
-    parser.add_argument("--map", type=Path, help="仓库功能地图目录，如 .agents/skills/verify-app/features")
+    parser.add_argument("--map", type=Path, help="仓库功能地图目录，如 docs/map/features")
     args = parser.parse_args()
     if args.stage == "impl" and not (args.code and args.map):
         parser.error("impl 需要 --code（源码和测试目录）和 --map（仓库功能地图目录）")
