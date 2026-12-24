@@ -4,7 +4,7 @@
 
 我日常写工程代码用的 agent skills 集合：从把模糊想法理顺，到写出可直接开发的 spec，再到开发、审查和真实路径验收。兼容 Claude Code、Codex、Cursor 及支持 [Agent Skills](https://agentskills.io) 规范的工具。
 
-AI 写代码很快，但同样很快就会做错方向、跳过验证，或者改坏两三个文件之外的老功能。**mstack** 是一套小而可组合的 16 个技能，帮你少返工、写对并真验证，不把你锁死在笨重的框架里。
+AI 写代码很快，但同样很快就会做错方向、跳过验证，或者改坏两三个文件之外的老功能。**mstack** 是一套小而可组合的 17 个技能，帮你少返工、写对并真验证，不把你锁死在笨重的框架里。
 
 欢迎 fork、修改，改成顺手的一套。
 
@@ -19,7 +19,7 @@ think  ──▶  spec  ──▶  build
 
 - 想法还没定方向、要不要做还不确定：用 **`think`**，先查清现状，给你一个能拍板的方案。
 - 方向定了、要对齐需求和任务：用 **`spec`**，产出一份包含目标、功能地图、需求与验收、决策、技术设计和任务表的 `spec.md`。
-- `spec.md` 已定稿、准备开干：用 **`build`**，逐项开发、跑测试、更新功能地图，再交 `review` 和 `verify`。
+- `spec.md` 已定稿、准备开干：用 **`build`**，逐项开发、跑测试，再交 `review` 和 `verify`，最后问你要不要更新功能地图。
 
 ```text
 /mstack:think 订单列表打开要七八秒，要不要上 Redis 缓存，还是直接查根因优化？
@@ -107,7 +107,7 @@ cp -R mstack/skills/* ~/.agents/skills/   # 共享技能目录
 2. **只补症状、改一处坏一片**。不复现就猜根因、不看调用链就改公共数据，小改动也能带出线上事故。`design`、`tdd`、`debug`、`impact` 强制先复现、定边界、查波及面。
 3. **自报“已修复”却没真跑过**。单测全是 mock 不等于功能能用。`review`、`verify`、`map` 把开发和只读验收拆开，对照长期维护的功能地图在真实程序里逐条核对。
 
-## 技能清单（16 个）
+## 技能清单（17 个）
 
 ### 理清需求（8 个）
 
@@ -135,7 +135,15 @@ cp -R mstack/skills/* ~/.agents/skills/   # 共享技能目录
 | [verify](skills/verify/SKILL.md) | “帮我验收一下” / “确认真的做好了吗” | 对照需求在真实运行的程序里逐条验收，只查不改，给出通过、不通过或待补验。 |
 | [map](skills/map/SKILL.md) | “建个功能地图” / “功能地图过时了” | 建立和维护用户视角的功能地图（`features/*.md`）以及启动、操作、清理步骤，供 `spec` 和 `verify` 使用。 |
 
+### 讲清楚（1 个）
+
+| 技能 | 平时怎么说 | 做什么 |
+| --- | --- | --- |
+| [show](skills/show/SKILL.md) | “画出来给我看” / “做张图给同事看” | 把代码、流程、改动或数据画出来：简单的画在回复里，复杂的做成一页能转发的 HTML。话只说一遍，自带检查脚本，查线压字、文字裁切和篇幅过长。 |
+
 ### 调用关系
+
+![技能关系图](docs/skills-map.png)
 
 - **`think`** 按缺口调用 `reframe`、`research`、`grill`、`define`、`demo`，拍板后接 `spec`。
 - **`spec`** 按需调用 `grill`、`define`、`demo`、`unslop`，读取 `map` 维护的功能地图，定稿后接 `build`。
@@ -232,6 +240,7 @@ claude plugin validate .
 | review | mattpocock/skills `code-review`，pstack `interrogate` |
 | verify | 作者原有的 `verify` 流程 |
 | map | pstack `create-verification-skill`、`maintain-verification-skill` |
+| show | `show-me` |
 
 `pstack` 位于 [cursor/plugins](https://github.com/cursor/plugins)。除注明外，参考项目均为 MIT 许可证。
 

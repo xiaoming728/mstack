@@ -4,7 +4,7 @@
 
 The agent skills I use every day for real engineering work, from sorting out a fuzzy idea to verifying the shipped code. Compatible with Claude Code, Codex, Cursor, and any agent that supports [Agent Skills](https://agentskills.io).
 
-Agents are fast at writing code and just as fast at building the wrong thing, skipping verification, or breaking a feature two files away. **mstack** is a small, composable set of 16 skills built to stop those failure modes without locking you into a heavy framework.
+Agents are fast at writing code and just as fast at building the wrong thing, skipping verification, or breaking a feature two files away. **mstack** is a small, composable set of 17 skills built to stop those failure modes without locking you into a heavy framework.
 
 Fork it, edit it, and make it yours.
 
@@ -107,7 +107,7 @@ Most coding-agent failures fall into three buckets:
 2. **Patching symptoms and breaking neighbors.** Fixing one line without tracing callers or reproducing the root cause turns small changes into regressions. `design`, `tdd`, `debug`, and `impact` force reproduction, clear boundaries, and blast-radius checks.
 3. **Calling it "done" without running it.** Passing a mock test is not proof that the feature works. `review`, `verify`, and `map` separate authoring from read-only verification against a long-lived feature map.
 
-## Skills (16)
+## Skills (17)
 
 ### Shaping & Spec (8)
 
@@ -135,7 +135,15 @@ Most coding-agent failures fall into three buckets:
 | [verify](skills/verify/SKILL.md) | "verify this is really done" | Read-only acceptance check against each requirement on the real running app; outputs Pass, Fail, or Pending with evidence. |
 | [map](skills/map/SKILL.md) | "build a feature map" / "update the map" | Creates and maintains user-facing feature maps (`features/*.md`) plus runnable start, drive, and cleanup steps used by `spec` and `verify`. |
 
+### Explaining (1)
+
+| Skill | Say | What it does |
+| --- | --- | --- |
+| [show](skills/show/SKILL.md) | "draw this out for me" / "make a page my team can read" | Explains code, flows, changes, or data with a picture: a small sketch in chat, or a single HTML page you can share. Each point is made once; a script checks the page for overlapping lines, clipped text, and excess length. |
+
 ### How Skills Compose
+
+See the [skill map](docs/skills-map.png) (labels in Chinese).
 
 - **`think`** calls `reframe`, `research`, `grill`, `define`, and `demo` based on what is missing, then hands off to `spec`.
 - **`spec`** calls `grill`, `define`, `demo`, `unslop`, and references the feature map maintained by `map`, then hands off to `build`.
@@ -234,6 +242,7 @@ Every skill in mstack was written from scratch after studying the originals and 
 | review | mattpocock/skills `code-review`, pstack `interrogate` |
 | verify | Author's own `verify` workflow |
 | map | pstack `create-verification-skill`, `maintain-verification-skill` |
+| show | `show-me` |
 
 `pstack` lives in [cursor/plugins](https://github.com/cursor/plugins). Referenced upstream projects are MIT-licensed unless noted otherwise.
 

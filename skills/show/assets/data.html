@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>订单列表慢查询优化</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-subtle: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-faint: #64748b;
+
+    --before: #e11d48;
+    --before-soft: #fff1f2;
+    --before-border: #fecdd3;
+
+    --after: #059669;
+    --after-soft: #ecfdf5;
+    --after-border: #a7f3d0;
+
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --accent-border: #bfdbfe;
+
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "PingFang SC", "Microsoft YaHei", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --radius: 12px;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.04);
+  }
+
+  * { box-sizing: border-box; }
+  code { font-family: var(--mono); font-size: 0.93em; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 28px 20px 44px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    margin: 4px 0 0;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+
+  .env-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 11px;
+    white-space: nowrap;
+  }
+
+  /* KPI cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-faint);
+    margin-bottom: 8px;
+  }
+  .kpi-main {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .kpi-after {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.03em;
+  }
+  .kpi-delta {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--after);
+    background: var(--after-soft);
+    border: 1px solid var(--after-border);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+  .kpi-sub {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+  .kpi-sub s {
+    color: var(--before);
+    text-decoration-color: rgba(225, 29, 72, 0.5);
+  }
+
+  /* Panels */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 20px 22px;
+    margin-bottom: 18px;
+  }
+  .panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .panel-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .panel-sub {
+    font-size: 12.5px;
+    color: var(--text-faint);
+  }
+
+  /* Benchmark charts grid */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+  .charts-grid .panel {
+    margin-bottom: 0;
+  }
+
+  .scale-toggle {
+    display: inline-flex;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .scale-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-family: var(--sans);
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .scale-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+
+  .legend-inline {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+  .sw {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sw i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .sw.before i { background: var(--before); }
+  .sw.after i { background: var(--after); }
+
+  /* Bar rows */
+  .bar-group {
+    margin-bottom: 16px;
+  }
+  .bar-group:last-child { margin-bottom: 0; }
+  .bar-group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .bar-group-label {
+    font-weight: 700;
+    font-family: var(--mono);
+  }
+  .bar-group-gain {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--after);
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr) 82px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-tag {
+    font-size: 11.5px;
+    color: var(--text-faint);
+  }
+  .bar-track {
+    height: 18px;
+    background: var(--surface-subtle);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bar-fill.before { background: linear-gradient(90deg, #f43f5e, #e11d48); }
+  .bar-fill.after { background: linear-gradient(90deg, #10b981, #059669); min-width: 6px; }
+  .bar-val {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .bar-val.before { color: var(--before); }
+  .bar-val.after { color: var(--after); }
+
+  /* Right panel: SQL dots + Throughput */
+  .sql-viz {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: var(--surface-subtle);
+    margin-bottom: 14px;
+  }
+  .sql-viz-row {
+    margin-bottom: 12px;
+  }
+  .sql-viz-row:last-child { margin-bottom: 0; }
+  .sql-viz-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    margin-bottom: 6px;
+  }
+  .sql-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .sql-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+  }
+  .sql-dot.main-before { background: #be123c; }
+  .sql-dot.n1 { background: #fb7185; }
+  .sql-dot.main-after { background: #047857; }
+  .sql-dot.batch { background: #34d399; }
+
+  .qps-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: var(--surface-subtle);
+  }
+  .qps-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* Before / After Architecture Comparison */
+  .arch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .arch-col {
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .arch-col.before { border-color: var(--before-border); background: #fffafa; }
+  .arch-col.after { border-color: var(--after-border); background: #f8fffc; }
+
+  .arch-head {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .arch-col.before .arch-head { background: var(--before-soft); border-bottom-color: var(--before-border); }
+  .arch-col.after .arch-head { background: var(--after-soft); border-bottom-color: var(--after-border); }
+
+  .arch-title {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .arch-col.before .arch-title { color: #9f1239; }
+  .arch-col.after .arch-title { color: #065f46; }
+
+  .arch-stat {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .arch-col.before .arch-stat { background: #ffe4e6; color: #be123c; }
+  .arch-col.after .arch-stat { background: #d1fae5; color: #047857; }
+
+  .flow-steps {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .step-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 13px;
+  }
+  .step-box.bad { border-left: 3.5px solid var(--before); }
+  .step-box.good { border-left: 3.5px solid var(--after); }
+  .step-box.entry { border-left: 3.5px solid var(--accent); }
+
+  .step-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .step-name {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .step-chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .step-chip.bad { background: var(--before-soft); color: var(--before); border: 1px solid var(--before-border); }
+  .step-chip.good { background: var(--after-soft); color: var(--after); border: 1px solid var(--after-border); }
+  .step-chip.entry { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+
+  .step-desc {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .step-sql {
+    margin-top: 6px;
+    padding: 7px 9px;
+    border-radius: 6px;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.5;
+    overflow-x: auto;
+  }
+  .step-sql .kw { color: #93c5fd; }
+  .step-sql .hl-bad { color: #fda4af; }
+  .step-sql .hl-good { color: #6ee7b7; }
+  .step-arrow {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-faint);
+    line-height: 1;
+  }
+
+  /* Call Diff & File Change Map */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 18px;
+  }
+  .diff-block {
+    margin: 0;
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-x: auto;
+  }
+  .diff-del { color: #fda4af; background: rgba(225, 29, 72, 0.16); display: block; margin: 0 -16px; padding: 0 16px; }
+  .diff-add { color: #6ee7b7; background: rgba(5, 150, 105, 0.16); display: block; margin: 0 -16px; padding: 0 16px; }
+  .diff-ctx { color: #cbd5e1; display: block; }
+
+  .change-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .change-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: var(--surface-subtle);
+  }
+  .change-file {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    word-break: break-all;
+    margin-bottom: 4px;
+  }
+  .change-role {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    margin: 0;
+  }
+  .change-role strong {
+    color: var(--text);
+  }
+
+  @media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .charts-grid { grid-template-columns: 1fr; }
+    .arch-grid { grid-template-columns: 1fr; }
+    .bottom-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .page { padding: 18px 14px 32px; }
+    h1 { font-size: 20px; }
+    .kpi-grid { grid-template-columns: 1fr; }
+    .panel { padding: 16px; }
+    .step-top { flex-wrap: wrap; }
+    .bar-row { grid-template-columns: 46px minmax(0, 1fr) 72px; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="header">
+    <div>
+      <h1>订单列表从 6.4 秒降到 0.14 秒</h1>
+      <p class="subtitle">P95 耗时。加了一个索引，并把逐条查备注改成一次查完。</p>
+    </div>
+    <div class="env-pills" aria-label="压测条件">
+      <span class="pill">200 并发</span>
+      <span class="pill">每页 50 条订单</span>
+      <span class="pill">MySQL 8.0</span>
+      <span class="pill">120 万行订单表</span>
+    </div>
+  </header>
+
+  <!-- Headline KPIs -->
+  <section class="kpi-grid" aria-label="核心收益指标">
+    <div class="kpi">
+      <div class="kpi-label">99% 请求快于（P99）</div>
+      <div class="kpi-main">
+        <span class="kpi-after">215ms</span>
+        <span class="kpi-delta">-97.6%</span>
+      </div>
+      <div class="kpi-sub">原来 <s>8910ms</s></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">一半请求快于（P50）</div>
+      <div class="kpi-main">
+        <span class="kpi-after">68ms</span>
+        <span class="kpi-delta">-96.3%</span>
+      </div>
+      <div class="kpi-sub">原来 <s>1850ms</s></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">每个请求查几次库</div>
+      <div class="kpi-main">
+        <span class="kpi-after">2 次</span>
+        <span class="kpi-delta">-96.2%</span>
+      </div>
+      <div class="kpi-sub">原来 <s>52 次</s></div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">每秒处理的请求</div>
+      <div class="kpi-main">
+        <span class="kpi-after">310 req/s</span>
+        <span class="kpi-delta">16.3×</span>
+      </div>
+      <div class="kpi-sub">原来 <s>19 req/s</s></div>
+    </div>
+  </section>
+
+  <!-- Performance Charts -->
+  <section class="charts-grid">
+    <!-- Latency Chart -->
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">耗时（毫秒，越短越好）</h2>
+                  </div>
+        <div class="scale-toggle" role="group" aria-label="坐标刻度切换">
+          <button class="scale-btn active" data-scale="linear">线性刻度</button>
+          <button class="scale-btn" data-scale="log">对数刻度</button>
+        </div>
+      </div>
+
+      <div class="legend-inline">
+        <span class="sw before"><i></i>优化前</span>
+        <span class="sw after"><i></i>优化后</span>
+      </div>
+
+      <div class="bar-group">
+        <div class="bar-group-head">
+          <span class="bar-group-label">P50</span>
+          <span class="bar-group-gain">快 27 倍</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-tag">优化前</span>
+          <div class="bar-track"><div class="bar-fill before" data-val="1850"></div></div>
+          <span class="bar-val before">1850 ms</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-tag">优化后</span>
+          <div class="bar-track"><div class="bar-fill after" data-val="68"></div></div>
+          <span class="bar-val after">68 ms</span>
+        </div>
+      </div>
+
+      <div class="bar-group">
+        <div class="bar-group-head">
+          <span class="bar-group-label">P95</span>
+          <span class="bar-group-gain">快 45 倍</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-tag">优化前</span>
+          <div class="bar-track"><div class="bar-fill before" data-val="6420"></div></div>
+          <span class="bar-val before">6420 ms</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-tag">优化后</span>
+          <div class="bar-track"><div class="bar-fill after" data-val="142"></div></div>
+          <span class="bar-val after">142 ms</span>
+        </div>
+      </div>
+
+      <div class="bar-group">
+        <div class="bar-group-head">
+          <span class="bar-group-label">P99</span>
+          <span class="bar-group-gain">快 41 倍</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-tag">优化前</span>
+          <div class="bar-track"><div class="bar-fill before" data-val="8910"></div></div>
+          <span class="bar-val before">8910 ms</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-tag">优化后</span>
+          <div class="bar-track"><div class="bar-fill after" data-val="215"></div></div>
+          <span class="bar-val after">215 ms</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SQL Count & Throughput -->
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">查库次数和吞吐</h2>
+          <div class="panel-sub">一格是查一次库</div>
+        </div>
+      </div>
+
+      <div class="sql-viz">
+        <div class="sql-viz-row">
+          <div class="sql-viz-head">
+            <span><strong>优化前</strong></span>
+            <strong style="font-family: var(--mono); color: var(--before);">52 次 / 请求</strong>
+          </div>
+          <div class="sql-dots" id="dots-before" aria-label="优化前 52 次 SQL"></div>
+        </div>
+        <div class="sql-viz-row">
+          <div class="sql-viz-head">
+            <span><strong>优化后</strong></span>
+            <strong style="font-family: var(--mono); color: var(--after);">2 次 / 请求</strong>
+          </div>
+          <div class="sql-dots" id="dots-after" aria-label="优化后 2 次 SQL"></div>
+        </div>
+      </div>
+
+      <div class="qps-box">
+        <div class="qps-title">
+          <span>每秒请求数（越高越好）</span>
+          <span style="font-family: var(--mono); color: var(--after);">16 倍</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-tag">优化前</span>
+          <div class="bar-track"><div class="bar-fill before" style="width: 6.13%;"></div></div>
+          <span class="bar-val before">19 /s</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-tag">优化后</span>
+          <div class="bar-track"><div class="bar-fill after" style="width: 100%;"></div></div>
+          <span class="bar-val after">310 /s</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Before vs After Call Structure -->
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">慢在哪，怎么改的</h2>
+        <div class="panel-sub">改了两处：找订单、查备注</div>
+      </div>
+    </div>
+
+    <div class="arch-grid">
+      <!-- BEFORE -->
+      <div class="arch-col before">
+        <div class="arch-head">
+          <span class="arch-title">优化前</span>
+        </div>
+        <div class="flow-steps">
+          <div class="step-box entry">
+            <div class="step-top">
+              <span class="step-name">listOrders()</span>
+              <span class="step-chip entry">src/orders/listOrders.ts</span>
+            </div>
+            <p class="step-desc">接收分页请求。</p>
+          </div>
+          <div class="step-arrow">↓</div>
+          <div class="step-box bad">
+            <div class="step-top">
+              <span class="step-name">找订单</span>
+              <span class="step-chip bad">没有索引</span>
+            </div>
+            <p class="step-desc">每次都把 120 万行扫一遍。</p>
+            <div class="step-sql"><span class="kw">SELECT</span> * <span class="kw">FROM</span> orders <span class="kw">WHERE</span> tenant_id=? <span class="kw">AND</span> status=? <span class="kw">ORDER BY</span> created_at <span class="kw">DESC LIMIT</span> 50</div>
+          </div>
+          <div class="step-arrow">↓</div>
+          <div class="step-box bad">
+            <div class="step-top">
+              <span class="step-name">查备注</span>
+              <span class="step-chip bad">一条一次</span>
+            </div>
+            <p class="step-desc">一页 50 条订单，就查 50 次。</p>
+            <div class="step-sql"><span class="kw">SELECT</span> * <span class="kw">FROM</span> order_remarks <span class="kw">WHERE</span> order_id = ?</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AFTER -->
+      <div class="arch-col after">
+        <div class="arch-head">
+          <span class="arch-title">优化后</span>
+        </div>
+        <div class="flow-steps">
+          <div class="step-box entry">
+            <div class="step-top">
+              <span class="step-name">listOrders()</span>
+              <span class="step-chip entry">src/orders/listOrders.ts</span>
+            </div>
+            <p class="step-desc">接收分页请求。</p>
+          </div>
+          <div class="step-arrow">↓</div>
+          <div class="step-box good">
+            <div class="step-top">
+              <span class="step-name">找订单</span>
+              <span class="step-chip good">migrations/20261224_idx_orders_tenant_status_created.sql</span>
+            </div>
+            <p class="step-desc">走新加的索引，直接取到这一页。</p>
+            <div class="step-sql"><span class="kw">CREATE INDEX</span> idx_orders_tenant_status_created
+  <span class="kw">ON</span> orders (<span class="hl-good">tenant_id, status, created_at</span>);</div>
+          </div>
+          <div class="step-arrow">↓</div>
+          <div class="step-box good">
+            <div class="step-top">
+              <span class="step-name">查备注</span>
+              <span class="step-chip good">src/orders/remarkLoader.ts</span>
+            </div>
+            <p class="step-desc">50 条订单的备注一次查回来。</p>
+            <div class="step-sql"><span class="kw">SELECT</span> * <span class="kw">FROM</span> order_remarks <span class="kw">WHERE</span> order_id <span class="hl-good">IN (id1, id2, ..., id50)</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Diff & File Map -->
+  <section class="panel">
+    <div class="panel-head">
+      <h2 class="panel-title">代码改动</h2>
+      <span class="panel-sub">listOrders.ts，只留关键几行</span>
+    </div>
+    <div class="bottom-grid">
+      <pre class="diff-block" aria-label="代码改动"><span class="diff-ctx">listOrders(query)</span><span class="diff-del">-  orders = db.queryOrdersFullScan(query)</span><span class="diff-del">-  for order in orders:</span><span class="diff-del">-    order.remark = db.findRemark(order.id)</span><span class="diff-add">+  orders = db.queryOrdersByIndex(query)</span><span class="diff-add">+  remarks = remarkLoader.batchLoad(orders.map(o =&gt; o.id))</span><span class="diff-add">+  attachRemarks(orders, remarks)</span></pre>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  // Render SQL dots: 52 before (2 base + 50 N+1), 2 after
+  const beforeBox = document.getElementById('dots-before');
+  for (let i = 0; i < 52; i++) {
+    const d = document.createElement('span');
+    d.className = 'sql-dot ' + (i < 2 ? 'main-before' : 'n1');
+    d.title = i < 2 ? '主查询/分页 SQL' : 'N+1 备注查询 #' + (i - 1);
+    beforeBox.appendChild(d);
+  }
+  const afterBox = document.getElementById('dots-after');
+  ['主查询（命中复合索引）', 'IN 批量预加载备注'].forEach((label, idx) => {
+    const d = document.createElement('span');
+    d.className = 'sql-dot ' + (idx === 0 ? 'main-after' : 'batch');
+    d.title = label;
+    afterBox.appendChild(d);
+  });
+
+  // Latency scale toggle (linear vs log10)
+  const MAX_VAL = 8910;
+  const MAX_LOG = Math.log10(MAX_VAL);
+  const MIN_LOG = Math.log10(20); // baseline for clean log visualization
+  const bars = document.querySelectorAll('.bar-fill[data-val]');
+  const buttons = document.querySelectorAll('.scale-btn');
+
+  function renderBars(scale) {
+    bars.forEach(bar => {
+      const v = Number(bar.dataset.val);
+      let pct;
+      if (scale === 'log') {
+        pct = ((Math.log10(v) - MIN_LOG) / (MAX_LOG - MIN_LOG)) * 100;
+      } else {
+        pct = (v / MAX_VAL) * 100;
+      }
+      bar.style.width = Math.max(1.2, Math.min(100, pct)).toFixed(2) + '%';
+    });
+  }
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderBars(btn.dataset.scale);
+    });
+  });
+
+  renderBars('linear');
+})();
+</script>
+</body>
+</html>
