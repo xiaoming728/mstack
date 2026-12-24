@@ -155,7 +155,8 @@ your-project/
 │   │       └── demo/                             # demo：可點擊原型（目錄或檔名帶 demo，不混入正式程式碼）
 │   │           └── index.html
 │   ├── research/
-│   │   └── paynow-reconciliation.md              # research：一頁附出處的調研結論（僅要口頭回答時不建檔）
+│   │   └── 2026-12-24-paynow-reconciliation/     # research：依日期與主題分目錄（僅要口頭回答時不建檔）
+│   │       └── paynow-reconciliation.md          #   一頁附出處的調研結論（補充資料、腳本可同放該目錄）
 │   └── adr/
 │       └── 0001-order-timeout-45m.md             # define：難反悔、有替代方案的關鍵決定（僅必要時建立）
 ├── .agents/

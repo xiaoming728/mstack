@@ -157,7 +157,8 @@ your-project/
 │   │       └── demo/                             # demo：可点原型（目录或文件名带 demo，不混进正式代码）
 │   │           └── index.html
 │   ├── research/
-│   │   └── paynow-reconciliation.md              # research：一页带出处的调研结论（只问口头回答时不建文件）
+│   │   └── 2026-12-24-paynow-reconciliation/     # research：按日期和主题分目录（只问口头回答时不建文件）
+│   │       └── paynow-reconciliation.md          #   一页带出处的调研结论（补充材料、脚本可同放该目录）
 │   └── adr/
 │       └── 0001-order-timeout-45m.md             # define：难反悔、有替代方案的关键决定（仅必要时建）
 ├── .agents/

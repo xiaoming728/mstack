@@ -157,7 +157,8 @@ your-project/
 │   │       └── demo/                             # demo: clickable prototypes (kept separate from production code)
 │   │           └── index.html
 │   ├── research/
-│   │   └── paynow-reconciliation.md              # research: one-page cited brief (skipped if you only asked for a chat reply)
+│   │   └── 2026-12-24-paynow-reconciliation/     # research: one folder per topic (skipped if you only asked for a chat reply)
+│   │       └── paynow-reconciliation.md          #   one-page cited brief (plus any supporting notes or scripts)
 │   └── adr/
 │       └── 0001-order-timeout-45m.md             # define: hard-to-reverse decisions (created only when warranted)
 ├── .agents/
