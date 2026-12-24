@@ -1,4 +1,4 @@
-[English](README.md) | [简体中文](README.zh-CN.md) | **繁體中文** | [日本語](README.ja.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | **繁體中文**
 
 # mstack
 
@@ -140,6 +140,35 @@ cp -R mstack/skills/* ~/.agents/skills/   # 共用技能目錄
 - **`think`** 依缺口呼叫 `reframe`、`research`、`grill`、`define`、`demo`，拍板後接 `spec`。
 - **`spec`** 依需要呼叫 `grill`、`define`、`demo`、`unslop`，讀取 `map` 維護的功能地圖，定稿後接 `build`。
 - **`build`** 實作時按需呼叫 `design`、`tdd`、`debug`，改動共用介面或資料格式時加跑 `impact`，同步更新地圖，最後依序交給 `review` 與 `verify`。
+
+## 會在你的專案裡落地哪些檔案
+
+這些檔案都是按需建立的，用到對應技能才會產生，不會先鋪一堆空目錄。若專案已有自己的文件、詞彙表或驗收目錄（例如 `.claude/skills/verify-*/`），會優先沿用現有約定。
+
+```text
+your-project/
+├── GLOSSARY.md                                   # define：業務術語、指標口徑、規則與狀態流轉
+├── docs/
+│   ├── changes/
+│   │   └── 2026-12-24-order-note/
+│   │       ├── spec.md                           # spec / build：目標、需求與驗收、決策、技術設計、任務表與進度
+│   │       └── demo/                             # demo：可點擊原型（目錄或檔名帶 demo，不混入正式程式碼）
+│   │           └── index.html
+│   ├── research/
+│   │   └── paynow-reconciliation.md              # research：一頁附出處的調研結論（僅要口頭回答時不建檔）
+│   └── adr/
+│       └── 0001-order-timeout-45m.md             # define：難反悔、有替代方案的關鍵決定（僅必要時建立）
+├── .agents/
+│   └── skills/
+│       └── verify-<app>/                         # map / spec / build：長期維護的驗收入口與功能地圖
+│           ├── SKILL.md                          #   啟動、自檢、操作、取證與清理指令
+│           └── features/
+│               ├── README.md                     #   功能索引與跨功能已知問題
+│               └── order-list.md                 #   子功能列表、使用者路徑、操作步驟與 Gotchas
+└── src/ & tests/                                 # build / tdd / debug：正式程式碼與附帶 R-001 編號的測試
+```
+
+偏思考、分析或唯讀檢查的技能（`think`、`grill`、`reframe`、`design`、`impact`、`review`、`verify`、`unslop`）預設直接回覆或更新 `spec.md`，不會額外在專案裡建立雜檔。
 
 ## 客製成你的版本
 

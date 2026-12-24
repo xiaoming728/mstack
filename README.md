@@ -1,4 +1,4 @@
-**English** | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
+**English** | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
 # mstack
 
@@ -142,6 +142,35 @@ Most coding-agent failures fall into three buckets:
 - **`build`** calls `design`, `tdd`, and `debug` as needed, checks shared changes with `impact`, updates the feature map, and finishes with `review` and `verify`.
 
 If a referenced skill is not installed, the calling skill carries out that step directly instead of failing.
+
+## What Gets Created in Your Repo
+
+Files are created on demand when you run the matching skill. If your repository already has its own docs, glossary, or verification directory (such as `.claude/skills/verify-*/`), mstack reuses your existing layout.
+
+```text
+your-project/
+├── GLOSSARY.md                                   # define: domain terms, metric formulas, rules, and state transitions
+├── docs/
+│   ├── changes/
+│   │   └── 2026-12-24-order-note/
+│   │       ├── spec.md                           # spec / build: goals, requirements, decisions, design, and task progress
+│   │       └── demo/                             # demo: clickable prototypes (kept separate from production code)
+│   │           └── index.html
+│   ├── research/
+│   │   └── paynow-reconciliation.md              # research: one-page cited brief (skipped if you only asked for a chat reply)
+│   └── adr/
+│       └── 0001-order-timeout-45m.md             # define: hard-to-reverse decisions (created only when warranted)
+├── .agents/
+│   └── skills/
+│       └── verify-<app>/                         # map / spec / build: long-lived verification guide and feature map
+│           ├── SKILL.md                          #   start, health-check, drive, evidence, and cleanup commands
+│           └── features/
+│               ├── README.md                     #   feature index and cross-feature known issues
+│               └── order-list.md                 #   sub-features, user POV entry, driving steps, and gotchas
+└── src/ & tests/                                 # build / tdd / debug: application code and tests tagged with R-001 IDs
+```
+
+Skills that focus on thinking, analysis, or read-only checks (`think`, `grill`, `reframe`, `design`, `impact`, `review`, `verify`, `unslop`) reply directly or update `spec.md` without scattering extra files in your repo.
 
 ## Make Them Yours
 

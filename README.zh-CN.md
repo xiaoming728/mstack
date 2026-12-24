@@ -1,4 +1,4 @@
-[English](README.md) | **简体中文** | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
+[English](README.md) | **简体中文** | [繁體中文](README.zh-TW.md)
 
 # mstack
 
@@ -142,6 +142,35 @@ cp -R mstack/skills/* ~/.agents/skills/   # 共享技能目录
 - **`build`** 开发时按需调用 `design`、`tdd`、`debug`，改公共接口或数据格式时用 `impact`，同步更新地图，最后依次交 `review` 和 `verify`。
 
 某个被提到的技能没装时，主技能会直接按那一步的目标自己完成，不会报错卡住。
+
+## 会在你的项目里落地哪些文件
+
+下面这些文件都是按需生成的，用到对应技能才会建，不会一上来铺一堆空目录。如果仓库已有自己的文档、词汇表或验收目录（例如 `.claude/skills/verify-*/`），会优先沿用现有约定。
+
+```text
+your-project/
+├── GLOSSARY.md                                   # define：业务术语、指标口径、规则与状态流转
+├── docs/
+│   ├── changes/
+│   │   └── 2026-12-24-order-note/
+│   │       ├── spec.md                           # spec / build：目标、需求与验收、决策、技术设计、任务表与进度
+│   │       └── demo/                             # demo：可点原型（目录或文件名带 demo，不混进正式代码）
+│   │           └── index.html
+│   ├── research/
+│   │   └── paynow-reconciliation.md              # research：一页带出处的调研结论（只问口头回答时不建文件）
+│   └── adr/
+│       └── 0001-order-timeout-45m.md             # define：难反悔、有替代方案的关键决定（仅必要时建）
+├── .agents/
+│   └── skills/
+│       └── verify-<app>/                         # map / spec / build：长期维护的验收入口与功能地图
+│           ├── SKILL.md                          #   启动、自检、操作、取证与清理命令
+│           └── features/
+│               ├── README.md                     #   功能索引与跨功能已知问题
+│               └── order-list.md                 #   子功能列表、用户路径、操作步骤与 Gotchas
+└── src/ & tests/                                 # build / tdd / debug：正常业务代码与带 R-001 编号的测试
+```
+
+偏思考、分析或只读核查的技能（`think`、`grill`、`reframe`、`design`、`impact`、`review`、`verify`、`unslop`）默认直接回复或写回 `spec.md`，不会额外在仓库里乱建文件。
 
 ## 按自己的习惯定制
 
