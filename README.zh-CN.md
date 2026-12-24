@@ -4,7 +4,7 @@
 
 我日常写工程代码用的 agent skills 集合：从把模糊想法理顺，到写出可直接开发的 spec，再到开发、审查和真实路径验收。兼容 Claude Code、Codex、Cursor 及支持 [Agent Skills](https://agentskills.io) 规范的工具。
 
-AI 写代码很快，但同样很快就会做错方向、跳过验证，或者改坏两三个文件之外的老功能。**mstack** 是一套小而可组合的 17 个技能，帮你少返工、写对并真验证，不把你锁死在笨重的框架里。
+AI 写代码很快，但同样很快就会做错方向、跳过验证，或者改坏两三个文件之外的老功能。**mstack** 是一套小而可组合的 23 个技能，帮你少返工、写对并真验证，不把你锁死在笨重的框架里。
 
 欢迎 fork、修改，改成顺手的一套。
 
@@ -20,6 +20,7 @@ think  ──▶  spec  ──▶  build
 - 想法还没定方向、要不要做还不确定：用 **`think`**，先查清现状，给你一个能拍板的方案。
 - 方向定了、要对齐需求和任务：用 **`spec`**，产出一份包含目标、功能地图、需求与验收、决策、技术设计和任务表的 `spec.md`。
 - `spec.md` 已定稿、准备开干：用 **`build`**，逐项开发、跑测试，再交 `review` 和 `verify`，最后问你要不要更新功能地图。
+- 验收过了、准备发版：说一声，用 **`ship`** 合入集成分支、写发版清单、提 PR，停在等你合并那一步。
 
 ```text
 /mstack:think 订单列表打开要七八秒，要不要上 Redis 缓存，还是直接查根因优化？
@@ -107,7 +108,7 @@ cp -R mstack/skills/* ~/.agents/skills/   # 共享技能目录
 2. **只补症状、改一处坏一片**。不复现就猜根因、不看调用链就改公共数据，小改动也能带出线上事故。`design`、`tdd`、`debug`、`impact` 强制先复现、定边界、查波及面。
 3. **自报“已修复”却没真跑过**。单测全是 mock 不等于功能能用。`review`、`verify`、`map` 把开发和只读验收拆开，对照长期维护的功能地图在真实程序里逐条核对。
 
-## 技能清单（17 个）
+## 技能清单（23 个）
 
 ### 理清需求（8 个）
 
@@ -122,7 +123,7 @@ cp -R mstack/skills/* ~/.agents/skills/   # 共享技能目录
 | [spec](skills/spec/SKILL.md) | “写个 spec” / “拆成任务给开发” | **入口**。把需求写成一份可直接开发的 `spec.md`，自带核对脚本。 |
 | [unslop](skills/unslop/SKILL.md) | “去掉 AI 味” / “说人话” | 去掉文档和消息里的 AI 腔和套话，自带中文检查脚本。 |
 
-### 开发到验收（8 个）
+### 开发到发版（9 个）
 
 | 技能 | 平时怎么说 | 做什么 |
 | --- | --- | --- |
@@ -134,6 +135,7 @@ cp -R mstack/skills/* ~/.agents/skills/   # 共享技能目录
 | [review](skills/review/SKILL.md) | “review 一下分支” / “看看最近一次提交” | 对照需求、边界和规范做只读审查，只留有证据的问题，最多两轮。 |
 | [verify](skills/verify/SKILL.md) | “帮我验收一下” / “确认真的做好了吗” | 对照需求在真实运行的程序里逐条验收，只查不改，给出通过、不通过或待补验。 |
 | [map](skills/map/SKILL.md) | “建个功能地图” / “功能地图过时了” | 建立和维护用户视角的功能地图（`features/*.md`）以及启动、操作、清理步骤，供 `spec` 和 `verify` 使用。 |
+| [ship](skills/ship/SKILL.md) | “提个 PR” / “准备发版” | 把验收过的改动合入集成分支、写发版清单、提 PR。不合并发版分支，也不部署。 |
 
 ### 讲清楚（1 个）
 
@@ -141,13 +143,24 @@ cp -R mstack/skills/* ~/.agents/skills/   # 共享技能目录
 | --- | --- | --- |
 | [show](skills/show/SKILL.md) | “画出来给我看” / “做张图给同事看” | 把代码、流程、改动或数据画出来：简单的画在回复里，复杂的做成一页能转发的 HTML。话只说一遍，自带检查脚本，查线压字、文字裁切和篇幅过长。 |
 
+### 并行、复盘和浏览器（5 个）
+
+| 技能 | 平时怎么说 | 做什么 |
+| --- | --- | --- |
+| [arena](skills/arena/SKILL.md) | “多模型比稿” / “出几套独立方案盲评” | 同一个问题让几个候选各做一份，匿名评审后选一份底稿，再把其他几份的优点融进来。 |
+| [swarm](skills/swarm/SKILL.md) | “拆成几路同时查” / “蜂群并行” | 把活拆成互不重叠的几路同时做，最后核对有没有漏、去掉重复，汇总成一份带证据的报告。 |
+| [guard](skills/guard/SKILL.md) | “上次说过又犯了” / “加一道防线” | 把反复犯的错做成自动检查，写错就报错，并用真实错例证明拦得住。 |
+| [retro](skills/retro/SKILL.md) | “复盘这次对话” / “给 CLAUDE.md 瘦身” | 把踩过的坑记到对的地方，清掉没用和重复的规则。先列给你看，同意后再改。 |
+| [browse](skills/browse/SKILL.md) | “看我浏览器里开着的页面” / “打开网页点一下” | 操作真实的 Chrome，每步核实。需要先装 [browser-harness](https://github.com/browser-use/browser-harness)。 |
+
 ### 调用关系
 
 ![技能关系图](docs/skills-map.png)
 
 - **`think`** 按缺口调用 `reframe`、`research`、`grill`、`define`、`demo`，拍板后接 `spec`。
 - **`spec`** 按需调用 `grill`、`define`、`demo`、`unslop`，读取 `map` 维护的功能地图，定稿后接 `build`。
-- **`build`** 开发时按需调用 `design`、`tdd`、`debug`，改公共接口或数据格式时用 `impact`，依次交 `review` 和 `verify`，交付时询问是否调用 `map` 更新功能地图。
+- **`build`** 开发时按需调用 `design`、`tdd`、`debug`，改公共接口或数据格式时用 `impact`，依次交 `review` 和 `verify`，交付时询问是否调用 `map` 更新功能地图。你开口要发版时接 `ship`。
+- **`retro`** 发现能自动检查的规则，经你同意后交给 `guard`。
 
 某个被提到的技能没装时，主技能会直接按那一步的目标自己完成，不会报错卡住。
 
@@ -162,6 +175,7 @@ your-project/
 │   ├── changes/
 │   │   └── 2026-12-24-order-note/
 │   │       ├── spec.md                           # spec / build：目标、需求与验收、决策、技术设计、任务表与进度
+│   │       ├── release-checklist.md              # ship：发布范围、库表和配置改动、上线顺序、回滚
 │   │       └── demo/                             # demo：可点原型（目录或文件名带 demo，不混进正式代码）
 │   │           └── index.html
 │   ├── research/
@@ -241,6 +255,12 @@ claude plugin validate .
 | verify | 作者原有的 `verify` 流程 |
 | map | pstack `create-verification-skill`、`maintain-verification-skill` |
 | show | `show-me` |
+| ship | mattpocock/skills `pr`，[tstack](https://github.com/t3dotgg/tstack) `full-stop`、`file-pr` |
+| arena | pstack `arena` |
+| swarm | pstack `swarm` |
+| guard | pstack `correct` |
+| retro | mattpocock/skills `retro`，pstack `reflect`、`no-prose` |
+| browse | browser-harness 自带的技能 |
 
 `pstack` 位于 [cursor/plugins](https://github.com/cursor/plugins)。除注明外，参考项目均为 MIT 许可证。
 

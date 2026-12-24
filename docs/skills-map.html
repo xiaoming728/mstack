@@ -409,8 +409,8 @@
 <div class="page">
   <header class="header">
     <div>
-      <h1>17 个技能：3 个串起主流程，13 个打下手，1 个单独用</h1>
-      <p class="subtitle">平时只要记住 think、spec、build，它们会按需要去用别的技能。</p>
+      <h1>23 个技能：4 个串起主流程，13 个打下手，6 个单独用</h1>
+      <p class="subtitle">平时只要记住 think、spec、build，它们会按需要去用别的技能；要发版时说一声，用 ship。</p>
     </div>
   </header>
   <section class="panel">
@@ -420,7 +420,7 @@
     </div>
     <div class="diagram-wrap"><svg class="flow-svg" viewBox="0 0 1120 526" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="mstack 技能关系图"><defs><marker id="m-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#2563eb"/></marker><marker id="m-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#64748b"/></marker><marker id="m-e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#059669"/></marker><marker id="m-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#d97706"/></marker></defs>
 <rect x="10" y="10" width="1100" height="142" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
-<text x="22" y="28" text-anchor="start" font-size="12" font-weight="600" fill="#1d4ed8">主流程，三个入口</text>
+<text x="22" y="28" text-anchor="start" font-size="12" font-weight="600" fill="#1d4ed8">主流程，前三个是入口</text>
 <g class="svg-node" data-id="think" data-group="main">
 <rect x="26" y="62" width="190" height="56" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
 <text x="121.0" y="85" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a" font-family="ui-monospace, Consolas, PingFang SC, Microsoft YaHei, monospace">think</text>
@@ -442,6 +442,14 @@
 <g class="svg-edge" data-group="main" data-nodes="spec,build"><path d="M 490 90 L 570 90" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#m-b)"/></g>
 <rect x="500.0" y="60" width="60" height="20" rx="10" fill="#fffbeb" stroke="#f59e0b"/>
 <text x="530.0" y="74" text-anchor="middle" font-size="11" font-weight="600" fill="#b45309">你确认</text>
+<g class="svg-node" data-id="ship" data-group="main">
+<rect x="848" y="62" width="190" height="56" rx="9" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
+<text x="943.0" y="85" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a" font-family="ui-monospace, Consolas, PingFang SC, Microsoft YaHei, monospace">ship</text>
+<text x="943.0" y="104" text-anchor="middle" font-size="12" font-weight="400" fill="#475569">验收过 → 等你合并的 PR</text>
+</g>
+<g class="svg-edge" data-group="main" data-nodes="build,ship"><path d="M 764 90 L 844 90" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#m-b)"/></g>
+<rect x="774.0" y="60" width="60" height="20" rx="10" fill="#fffbeb" stroke="#f59e0b"/>
+<text x="804.0" y="74" text-anchor="middle" font-size="11" font-weight="600" fill="#b45309">你开口</text>
 <rect x="10" y="206" width="142" height="176" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
 <text x="22" y="224" text-anchor="start" font-size="12" font-weight="600" fill="#475569">只有 think 用</text>
 <rect x="166" y="206" width="262" height="176" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
@@ -526,12 +534,37 @@
 <rect x="10" y="404" width="1100" height="112" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
 <text x="22" y="422" text-anchor="start" font-size="12" font-weight="600" fill="#475569">单独叫来用，不在主流程里</text>
 <g class="svg-node" data-id="show" data-group="alone">
-<rect x="26" y="436" width="190" height="60" rx="9" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
-<text x="121.0" y="455" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a" font-family="ui-monospace, Consolas, PingFang SC, Microsoft YaHei, monospace">show</text>
-<text x="121.0" y="471" text-anchor="middle" font-size="11" font-weight="400" fill="#475569">画图讲清楚</text>
+<rect x="22" y="436" width="170" height="60" rx="9" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="107.0" y="455" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a" font-family="ui-monospace, Consolas, PingFang SC, Microsoft YaHei, monospace">show</text>
+<text x="107.0" y="471" text-anchor="middle" font-size="11" font-weight="400" fill="#475569">画图讲清楚</text>
+</g>
+<g class="svg-node" data-id="arena" data-group="alone">
+<rect x="203" y="436" width="170" height="60" rx="9" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="288.0" y="455" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a" font-family="ui-monospace, Consolas, PingFang SC, Microsoft YaHei, monospace">arena</text>
+<text x="288.0" y="471" text-anchor="middle" font-size="11" font-weight="400" fill="#475569">几份比稿，融成一份</text>
+</g>
+<g class="svg-node" data-id="swarm" data-group="alone">
+<rect x="384" y="436" width="170" height="60" rx="9" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="469.0" y="455" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a" font-family="ui-monospace, Consolas, PingFang SC, Microsoft YaHei, monospace">swarm</text>
+<text x="469.0" y="471" text-anchor="middle" font-size="11" font-weight="400" fill="#475569">拆成几路同时做</text>
+</g>
+<g class="svg-node" data-id="guard" data-group="alone">
+<rect x="565" y="436" width="170" height="60" rx="9" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="650.0" y="455" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a" font-family="ui-monospace, Consolas, PingFang SC, Microsoft YaHei, monospace">guard</text>
+<text x="650.0" y="471" text-anchor="middle" font-size="11" font-weight="400" fill="#475569">防止再犯同样的错</text>
+</g>
+<g class="svg-node" data-id="retro" data-group="alone">
+<rect x="746" y="436" width="170" height="60" rx="9" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="831.0" y="455" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a" font-family="ui-monospace, Consolas, PingFang SC, Microsoft YaHei, monospace">retro</text>
+<text x="831.0" y="471" text-anchor="middle" font-size="11" font-weight="400" fill="#475569">复盘，给规则瘦身</text>
+</g>
+<g class="svg-node" data-id="browse" data-group="alone">
+<rect x="927" y="436" width="170" height="60" rx="9" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+<text x="1012.0" y="455" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a" font-family="ui-monospace, Consolas, PingFang SC, Microsoft YaHei, monospace">browse</text>
+<text x="1012.0" y="471" text-anchor="middle" font-size="11" font-weight="400" fill="#475569">操作真实浏览器</text>
 </g>
 </svg></div>
-    <div class="mobile-flow"><div class="m-step"><div class="m-step-head"><span class="m-step-name">think</span><span class="m-step-tag">入口</span></div><p class="m-step-desc">想法 → 值不值得做</p><div class="m-step-extra"><span class="m-file">会用 reframe、research、grill、define、demo</span></div></div><div class="m-arrow">↓</div><div class="m-step"><div class="m-step-head"><span class="m-step-name">spec</span><span class="m-step-tag">入口</span></div><p class="m-step-desc">方案 → 能开发的文档</p><div class="m-step-extra"><span class="m-file">会用 grill、define、demo、unslop</span></div></div><div class="m-arrow">↓</div><div class="m-step"><div class="m-step-head"><span class="m-step-name">build</span><span class="m-step-tag">入口</span></div><p class="m-step-desc">文档 → 做完验收过</p><div class="m-step-extra"><span class="m-file">会用 design、impact、debug、tdd，再走 review → verify → map</span></div></div><div class="m-step"><div class="m-step-head"><span class="m-step-name">show</span><span class="m-step-tag">单独用</span></div><p class="m-step-desc">画图讲清楚</p></div></div>
+    <div class="mobile-flow"><div class="m-step"><div class="m-step-head"><span class="m-step-name">think</span><span class="m-step-tag">入口</span></div><p class="m-step-desc">想法 → 值不值得做</p><div class="m-step-extra"><span class="m-file">会用 reframe、research、grill、define、demo</span></div></div><div class="m-arrow">↓</div><div class="m-step"><div class="m-step-head"><span class="m-step-name">spec</span><span class="m-step-tag">入口</span></div><p class="m-step-desc">方案 → 能开发的文档</p><div class="m-step-extra"><span class="m-file">会用 grill、define、demo、unslop</span></div></div><div class="m-arrow">↓</div><div class="m-step"><div class="m-step-head"><span class="m-step-name">build</span><span class="m-step-tag">入口</span></div><p class="m-step-desc">文档 → 做完验收过</p><div class="m-step-extra"><span class="m-file">会用 design、impact、debug、tdd，再走 review → verify → map</span></div></div><div class="m-arrow">↓</div><div class="m-step"><div class="m-step-head"><span class="m-step-name">ship</span><span class="m-step-tag">你开口</span></div><p class="m-step-desc">验收过 → 等你合并的 PR</p></div><div class="m-step"><div class="m-step-head"><span class="m-step-name">show</span><span class="m-step-tag">单独用</span></div><p class="m-step-desc">画图讲清楚</p></div><div class="m-step"><div class="m-step-head"><span class="m-step-name">arena</span><span class="m-step-tag">单独用</span></div><p class="m-step-desc">几份比稿，融成一份</p></div><div class="m-step"><div class="m-step-head"><span class="m-step-name">swarm</span><span class="m-step-tag">单独用</span></div><p class="m-step-desc">拆成几路同时做</p></div><div class="m-step"><div class="m-step-head"><span class="m-step-name">guard</span><span class="m-step-tag">单独用</span></div><p class="m-step-desc">防止再犯同样的错</p></div><div class="m-step"><div class="m-step-head"><span class="m-step-name">retro</span><span class="m-step-tag">单独用</span></div><p class="m-step-desc">复盘，给规则瘦身</p></div><div class="m-step"><div class="m-step-head"><span class="m-step-name">browse</span><span class="m-step-tag">单独用</span></div><p class="m-step-desc">操作真实浏览器</p></div></div>
   </section>
 </div>
 <script>

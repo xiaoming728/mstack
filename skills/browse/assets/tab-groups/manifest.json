@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "AI 标签分组",
+  "version": "1.0.0",
+  "description": "把 browser-harness 打开的标签按任务收进标签组，不读网页内容，不联网",
+  "minimum_chrome_version": "102",
+  "permissions": ["tabs", "tabGroups", "storage"],
+  "background": { "service_worker": "background.js" }
+}

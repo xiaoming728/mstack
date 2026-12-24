@@ -4,7 +4,7 @@
 
 The agent skills I use every day for real engineering work, from sorting out a fuzzy idea to verifying the shipped code. Compatible with Claude Code, Codex, Cursor, and any agent that supports [Agent Skills](https://agentskills.io).
 
-Agents are fast at writing code and just as fast at building the wrong thing, skipping verification, or breaking a feature two files away. **mstack** is a small, composable set of 17 skills built to stop those failure modes without locking you into a heavy framework.
+Agents are fast at writing code and just as fast at building the wrong thing, skipping verification, or breaking a feature two files away. **mstack** is a small, composable set of 23 skills built to stop those failure modes without locking you into a heavy framework.
 
 Fork it, edit it, and make it yours.
 
@@ -107,7 +107,7 @@ Most coding-agent failures fall into three buckets:
 2. **Patching symptoms and breaking neighbors.** Fixing one line without tracing callers or reproducing the root cause turns small changes into regressions. `design`, `tdd`, `debug`, and `impact` force reproduction, clear boundaries, and blast-radius checks.
 3. **Calling it "done" without running it.** Passing a mock test is not proof that the feature works. `review`, `verify`, and `map` separate authoring from read-only verification against a long-lived feature map.
 
-## Skills (17)
+## Skills (23)
 
 ### Shaping & Spec (8)
 
@@ -122,7 +122,7 @@ Most coding-agent failures fall into three buckets:
 | [spec](skills/spec/SKILL.md) | "write a spec for X" / "break X into tasks" | **Entry.** Writes one actionable `spec.md` (goals, feature map, requirements, decisions, design, tasks) with a validation script. |
 | [unslop](skills/unslop/SKILL.md) | "remove AI tone" / "make this sound human" | Strips AI filler and corporate phrasing from docs and messages; includes a Chinese slop checker script. |
 
-### Building & Verification (8)
+### Building, Verification & Release (9)
 
 | Skill | Say | What it does |
 | --- | --- | --- |
@@ -134,6 +134,7 @@ Most coding-agent failures fall into three buckets:
 | [review](skills/review/SKILL.md) | "review this branch" / "check the last commit" | Read-only review against requirements, edge cases, and standards; keeps only proven findings, capped at two rounds. |
 | [verify](skills/verify/SKILL.md) | "verify this is really done" | Read-only acceptance check against each requirement on the real running app; outputs Pass, Fail, or Pending with evidence. |
 | [map](skills/map/SKILL.md) | "build a feature map" / "update the map" | Creates and maintains user-facing feature maps (`features/*.md`) plus runnable start, drive, and cleanup steps used by `spec` and `verify`. |
+| [ship](skills/ship/SKILL.md) | "open a PR" / "get this ready to release" | Merges verified work into the integration branch, writes a release checklist, and opens the PR. Never merges the release branch or deploys. |
 
 ### Explaining (1)
 
@@ -141,13 +142,24 @@ Most coding-agent failures fall into three buckets:
 | --- | --- | --- |
 | [show](skills/show/SKILL.md) | "draw this out for me" / "make a page my team can read" | Explains code, flows, changes, or data with a picture: a small sketch in chat, or a single HTML page you can share. Each point is made once; a script checks the page for overlapping lines, clipped text, and excess length. |
 
+### Parallel Work, Retros & Browser (5)
+
+| Skill | Say | What it does |
+| --- | --- | --- |
+| [arena](skills/arena/SKILL.md) | "have several models compete" / "blind-review a few independent takes" | Several candidates solve the same problem independently; a blind review picks a base, then the best parts of the others are worked in. |
+| [swarm](skills/swarm/SKILL.md) | "split this up and check it in parallel" | Splits work into non-overlapping slices, runs them at once, then checks coverage, removes duplicates, and reports with evidence. |
+| [guard](skills/guard/SKILL.md) | "you made that mistake again" / "add a guardrail" | Turns a repeated mistake into an automatic check, and proves on the real mistake that the check catches it. |
+| [retro](skills/retro/SKILL.md) | "run a retro on this session" / "trim my CLAUDE.md" | Records lessons where they belong and removes useless or duplicate rules. Lists changes first and edits only after you agree. |
+| [browse](skills/browse/SKILL.md) | "look at the page I have open" / "click through this site" | Drives real Chrome and confirms every step. Requires [browser-harness](https://github.com/browser-use/browser-harness). |
+
 ### How Skills Compose
 
 See the [skill map](docs/skills-map.png) (labels in Chinese).
 
 - **`think`** calls `reframe`, `research`, `grill`, `define`, and `demo` based on what is missing, then hands off to `spec`.
 - **`spec`** calls `grill`, `define`, `demo`, `unslop`, and references the feature map maintained by `map`, then hands off to `build`.
-- **`build`** calls `design`, `tdd`, and `debug` as needed, checks shared changes with `impact`, finishes with `review` and `verify`, and asks whether to update the feature map via `map`.
+- **`build`** calls `design`, `tdd`, and `debug` as needed, checks shared changes with `impact`, finishes with `review` and `verify`, and asks whether to update the feature map via `map`. It hands off to `ship` when you ask to release.
+- **`retro`** passes rules that can be checked automatically to `guard`, once you agree.
 
 If a referenced skill is not installed, the calling skill carries out that step directly instead of failing.
 
@@ -162,6 +174,7 @@ your-project/
 │   ├── changes/
 │   │   └── 2026-12-24-order-note/
 │   │       ├── spec.md                           # spec / build: goals, requirements, decisions, design, and task progress
+│   │       ├── release-checklist.md              # ship: release scope, DB/config changes, rollout order, rollback
 │   │       └── demo/                             # demo: clickable prototypes (kept separate from production code)
 │   │           └── index.html
 │   ├── research/
@@ -243,6 +256,12 @@ Every skill in mstack was written from scratch after studying the originals and 
 | verify | Author's own `verify` workflow |
 | map | pstack `create-verification-skill`, `maintain-verification-skill` |
 | show | `show-me` |
+| ship | mattpocock/skills `pr`, [tstack](https://github.com/t3dotgg/tstack) `full-stop`, `file-pr` |
+| arena | pstack `arena` |
+| swarm | pstack `swarm` |
+| guard | pstack `correct` |
+| retro | mattpocock/skills `retro`, pstack `reflect`, `no-prose` |
+| browse | The skill bundled with browser-harness |
 
 `pstack` lives in [cursor/plugins](https://github.com/cursor/plugins). Referenced upstream projects are MIT-licensed unless noted otherwise.
 
