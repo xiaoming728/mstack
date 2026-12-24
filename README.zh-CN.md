@@ -1,0 +1,208 @@
+[English](README.md) | **简体中文** | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
+
+# mstack
+
+我日常写工程代码用的 agent skills 集合：从把模糊想法理顺，到写出可直接开发的 spec，再到开发、审查和真实路径验收。兼容 Claude Code、Codex、Cursor 及支持 [Agent Skills](https://agentskills.io) 规范的工具。
+
+AI 写代码很快，但同样很快就会做错方向、跳过验证，或者改坏两三个文件之外的老功能。**mstack** 是一套小而可组合的 16 个技能，帮你少返工、写对并真验证，不把你锁死在笨重的框架里。
+
+欢迎 fork、修改，改成顺手的一套。
+
+## 快速上手
+
+平时只需要记住**三个入口技能**。它们会按缺什么去调用其他技能，每个子技能也可以直接点名或用平常说话触发：
+
+```text
+think  ──▶  spec  ──▶  build
+(定方向)    (写清楚)   (开发、审查、验收)
+```
+
+- 想法还没定方向、要不要做还不确定：用 **`think`**，先查清现状，给你一个能拍板的方案。
+- 方向定了、要对齐需求和任务：用 **`spec`**，产出一份包含目标、功能地图、需求与验收、决策、技术设计和任务表的 `spec.md`。
+- `spec.md` 已定稿、准备开干：用 **`build`**，逐项开发、跑测试、更新功能地图，再交 `review` 和 `verify`。
+
+```text
+/mstack:think 订单列表打开要七八秒，要不要上 Redis 缓存，还是直接查根因优化？
+/mstack:spec 给订单列表加备注功能，写清需求并拆成可开发的任务。
+/mstack:build 按 docs/changes/2026-12-24-order-note/spec.md 完成 T-001 到 T-003。
+```
+
+## 安装
+
+每个客户端只选一种方式，避免装出两份同名技能。
+
+<details open>
+<summary><strong>Claude Code</strong></summary>
+
+一步安装（Claude Code 2.1.275 及以上）：
+
+```bash
+/plugin install mstack --marketplace xiaoming728/mstack
+```
+
+或者先添加市场再安装：
+
+```bash
+/plugin marketplace add xiaoming728/mstack
+/plugin install mstack@xiaoming728-mstack
+```
+
+第三方插件市场默认不开启自动更新，手动更新命令：
+
+```bash
+claude plugin update mstack@xiaoming728-mstack
+```
+
+</details>
+
+<details>
+<summary><strong>Codex</strong></summary>
+
+```bash
+codex plugin marketplace add xiaoming728/mstack
+codex plugin add mstack@xiaoming728-mstack
+```
+
+刷新市场快照：
+
+```bash
+codex plugin marketplace upgrade xiaoming728-mstack
+```
+
+</details>
+
+<details>
+<summary><strong>其他客户端（<code>npx skills</code>）</strong></summary>
+
+```bash
+npx skills@latest add xiaoming728/mstack
+```
+
+检查和更新：
+
+```bash
+npx skills@latest check
+npx skills@latest update
+```
+
+</details>
+
+<details>
+<summary><strong>手动复制（适合本地自行修改）</strong></summary>
+
+```bash
+git clone https://github.com/xiaoming728/mstack.git
+cp -R mstack/skills/* ~/.claude/skills/   # Claude Code
+cp -R mstack/skills/* ~/.codex/skills/    # Codex
+cp -R mstack/skills/* ~/.agents/skills/   # 共享技能目录
+```
+
+</details>
+
+## 为什么做 mstack
+
+用 coding agent 做实际项目，最常见的三种翻车：
+
+1. **没想清楚就开写**。一句话需求丢过去，agent 自己猜了五条业务规则，写完 600 行 diff 才发现完全不对路。`think`、`grill`、`reframe`、`define`、`demo`、`spec` 把分歧消灭在写代码之前。
+2. **只补症状、改一处坏一片**。不复现就猜根因、不看调用链就改公共数据，小改动也能带出线上事故。`design`、`tdd`、`debug`、`impact` 强制先复现、定边界、查波及面。
+3. **自报“已修复”却没真跑过**。单测全是 mock 不等于功能能用。`review`、`verify`、`map` 把开发和只读验收拆开，对照长期维护的功能地图在真实程序里逐条核对。
+
+## 技能清单（16 个）
+
+### 理清需求（8 个）
+
+| 技能 | 平时怎么说 | 做什么 |
+| --- | --- | --- |
+| [think](skills/think/SKILL.md) | “帮我出个方案” / “有没有必要做 X” | **入口**。查清现状和缺口，给出一个能拍板的方案。 |
+| [grill](skills/grill/SKILL.md) | “追问我” / “grill 我” | 先复述理解，再分轮追问关键选择并给推荐，产出决策表。 |
+| [reframe](skills/reframe/SKILL.md) | “这叫什么行话” / “帮我把需求挖深” | 把模糊感受对应到成熟概念和专业说法，改写成清晰需求。 |
+| [research](skills/research/SKILL.md) | “调研一下 X” / “当初为什么这么改” | 查一手来源（代码、提交记录、官方文档），写一页带出处的结论。 |
+| [define](skills/define/SKILL.md) | “定一下口径” / “理一下订单状态” | 定义业务术语、数字口径、规则和状态流转，写进词汇表。 |
+| [demo](skills/demo/SKILL.md) | “出几版原型看看” / “做个能点的 demo” | 做能点能试的原型，用来比界面、试流程或交给开发对照实现。 |
+| [spec](skills/spec/SKILL.md) | “写个 spec” / “拆成任务给开发” | **入口**。把需求写成一份可直接开发的 `spec.md`，自带核对脚本。 |
+| [unslop](skills/unslop/SKILL.md) | “去掉 AI 味” / “说人话” | 去掉文档和消息里的 AI 腔和套话，自带中文检查脚本。 |
+
+### 开发到验收（8 个）
+
+| 技能 | 平时怎么说 | 做什么 |
+| --- | --- | --- |
+| [build](skills/build/SKILL.md) | “按 spec 开始开发” / “把 T-002 做了” | **入口**。按 `spec.md` 任务表逐项开发、测试、更新进度与地图，再交审查和验收。 |
+| [design](skills/design/SKILL.md) | “先定接口和数据结构” / “比较两种结构” | 写代码前定模块边界、接口和数据结构，非简单改动至少比较两种结构。 |
+| [tdd](skills/tdd/SKILL.md) | “用 TDD 做” / “先写测试再改” | 先写会失败的行为测试，再写刚好通过的代码，一次只做一个行为。 |
+| [debug](skills/debug/SKILL.md) | “帮我查查报错” / “列表为什么变慢了” | 先做出稳定复现命令，拿证据找根因，再修复并补回归测试。 |
+| [impact](skills/impact/SKILL.md) | “改这个会影响哪些地方” / “这样改安全吗” | 追查搜不到的隐藏调用、共享数据和时机隐患，关键判断跑代码证明。 |
+| [review](skills/review/SKILL.md) | “review 一下分支” / “看看最近一次提交” | 对照需求、边界和规范做只读审查，只留有证据的问题，最多两轮。 |
+| [verify](skills/verify/SKILL.md) | “帮我验收一下” / “确认真的做好了吗” | 对照需求在真实运行的程序里逐条验收，只查不改，给出通过、不通过或待补验。 |
+| [map](skills/map/SKILL.md) | “建个功能地图” / “功能地图过时了” | 建立和维护用户视角的功能地图（`features/*.md`）以及启动、操作、清理步骤，供 `spec` 和 `verify` 使用。 |
+
+### 调用关系
+
+- **`think`** 按缺口调用 `reframe`、`research`、`grill`、`define`、`demo`，拍板后接 `spec`。
+- **`spec`** 按需调用 `grill`、`define`、`demo`、`unslop`，读取 `map` 维护的功能地图，定稿后接 `build`。
+- **`build`** 开发时按需调用 `design`、`tdd`、`debug`，改公共接口或数据格式时用 `impact`，同步更新地图，最后依次交 `review` 和 `verify`。
+
+某个被提到的技能没装时，主技能会直接按那一步的目标自己完成，不会报错卡住。
+
+## 按自己的习惯定制
+
+把个人偏好（常用模型、默认分支、发版红线或公司项目约定）写在自己的 `CLAUDE.md` 或 `AGENTS.md` 里，不要改写技能文件本身，这样后面拉取更新时不会覆盖你的配置。
+
+## 环境要求
+
+- **Python 3.9+** 运行 `spec` 和 `unslop` 自带的检查脚本。
+- **Node.js 22+**（零外部依赖）运行本仓库本地校验（`npm run verify`）。
+
+## 目录结构
+
+```text
+mstack/
+├── skills/                        # 唯一的 skill 源目录：skills/<name>/SKILL.md
+├── plugin.json                    # 插件清单（agent-plugins.org 1.0.0）
+├── .claude-plugin/
+│   ├── plugin.json                # Claude Code 插件清单（必须与根目录 plugin.json 一致）
+│   └── marketplace.json           # Claude Code 插件市场清单
+├── scripts/check.mjs              # 零依赖结构与相对链接检查
+├── tests/                         # 结构检查和各 skill 脚本的回归测试
+└── package.json                   # 只定义 npm 脚本，没有外部依赖
+```
+
+## 本地验证
+
+```bash
+npm run verify     # 结构检查 + 全部回归测试
+npm run check      # 只做清单、frontmatter 和相对链接检查
+npm test           # 只跑回归测试
+```
+
+装有 Claude Code 时，还可以运行清单校验：
+
+```bash
+claude plugin validate .
+```
+
+新增技能只需新建 `skills/<name>/SKILL.md`，写好 frontmatter（`name` 与目录同名，`description` 不超过 1024 字符），再运行 `npm run verify`。
+
+## 参考来源
+
+每个技能都是在读过上游原文后按同一套工作流重写的，没有整段照搬：
+
+| 技能 | 参考 |
+| --- | --- |
+| think | [Waza](https://github.com/tw93/Waza) `think`、[superpowers](https://github.com/obra/superpowers) `brainstorming` |
+| grill | [mattpocock/skills](https://github.com/mattpocock/skills) `grilling`、`to-questionnaire`，pstack `in-your-own-words` |
+| reframe | pstack `reframe`、`sharpen` |
+| research | mattpocock/skills `research`，pstack `how`、`why`，Waza `learn` |
+| define | mattpocock/skills `domain-modeling` |
+| demo | mattpocock/skills `prototype`，[anthropics/skills](https://github.com/anthropics/skills) `frontend-design`（Apache-2.0） |
+| spec | mattpocock/skills `to-spec`、`to-tickets`、`grilling`，pstack `architect`、`figure-it-out`、`create-verification-skill` |
+| unslop | pstack `unslop`，Waza `write` |
+| build | mattpocock/skills `implement` |
+| design | pstack `architect`，mattpocock/skills `codebase-design` |
+| tdd | mattpocock/skills `tdd`，pstack `tdd` |
+| debug | mattpocock/skills `diagnosing-bugs` |
+| impact | pstack `blast-radius` |
+| review | mattpocock/skills `code-review`，pstack `interrogate` |
+| verify | 作者原有的 `verify` 流程 |
+| map | pstack `create-verification-skill`、`maintain-verification-skill` |
+
+`pstack` 位于 [cursor/plugins](https://github.com/cursor/plugins)。除注明外，参考项目均为 MIT 许可证。

@@ -140,7 +140,9 @@ export function check(root) {
     }
   }
 
-  checkLinks(root, "README.md", errors);
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    if (entry.isFile() && /^README(?:\.[^.]+)?\.md$/.test(entry.name)) checkLinks(root, entry.name, errors);
+  }
 
   return { ok: errors.length === 0, errors, skills };
 }
