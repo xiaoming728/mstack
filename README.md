@@ -10,7 +10,7 @@ Fork it, edit it, and make it yours.
 
 ## Get Started
 
-You only need to remember **three entry skills**. Each one calls the others when needed, or you can invoke the others directly in plain language. `ship`, `arena`, `swarm`, and `retro` have bigger side effects or costs, so in Claude Code they only start when you type the command:
+You only need to remember **three entry skills**. Each one calls the others when needed, or you can invoke the others directly in plain language. `ship`, `arena`, `swarm`, and `retro` have bigger side effects or costs, so they only start when you type the command. Commands below are for Claude Code; in Codex, type `$` and pick the skill:
 
 ![mstack workflow: think, spec, build, ship, and when each of the 23 skills is used](docs/workflow.svg)
 
@@ -211,6 +211,9 @@ mstack/
 ├── .claude-plugin/
 │   ├── plugin.json                # Claude Code plugin manifest (must match root plugin.json)
 │   └── marketplace.json           # Claude Code plugin marketplace manifest
+├── CHANGELOG.md                   # What changed in each version
+├── CONTRIBUTING.md                # Issue, PR, and release conventions
+├── .github/                       # CI, release workflow, issue and PR templates
 ├── scripts/check.mjs              # Zero-dependency structure and link validator
 ├── scripts/workflow-svg.mjs       # Generates the workflow diagram in docs/ (three languages)
 ├── tests/                         # Regression tests for structure and skill scripts
@@ -231,7 +234,7 @@ If you have Claude Code installed, you can also validate the plugin manifests wi
 claude plugin validate .
 ```
 
-To add a new skill, create `skills/<name>/SKILL.md` with valid `name` (matching the directory) and `description` (<= 1024 chars) frontmatter, then run `npm run verify`.
+To add a new skill, create `skills/<name>/SKILL.md` with valid `name` (matching the directory) and `description` (<= 1024 chars) frontmatter, then run `npm run verify`. See [CONTRIBUTING.md](CONTRIBUTING.md) for issue, PR, and release conventions, and [CHANGELOG.md](CHANGELOG.md) for version history (both in Chinese).
 
 ## Credits & References
 

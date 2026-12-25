@@ -26,7 +26,7 @@ text{font-family:system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'PingFang 
 <rect x="24" y="88" width="16" height="12" rx="3" class="card"/>
 <text x="46" y="99" class="sub">平常說話就能用</text>
 <rect x="196" y="88" width="16" height="12" rx="3" class="card cmd"/>
-<text x="218" y="99" class="sub">Claude Code 裡只能輸入指令</text>
+<text x="218" y="99" class="sub">只能輸入指令</text>
 <g data-skill="think">
 <rect x="24" y="118" width="224" height="208" rx="12" class="stage"/>
 <text x="40" y="196" class="big">think</text>

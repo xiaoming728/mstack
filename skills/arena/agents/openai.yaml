@@ -1,0 +1,3 @@
+# Codex 不认 SKILL.md 里的 disable-model-invocation，用这里的设置达到同样效果。
+policy:
+  allow_implicit_invocation: false

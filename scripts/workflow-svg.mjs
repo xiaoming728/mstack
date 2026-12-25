@@ -9,7 +9,7 @@ const STEPS = ["think", "spec", "build", "ship"];
 const T = {
   "zh-CN": {
     title: "mstack：从一个想法，到等你合并的 PR", sub: "平时记住 think、spec、build 三个入口，其余技能由它们按需调用，也可以单独叫。",
-    say: "平常说话就能用", type: "Claude Code 里只能输入命令", read: "供 spec 用", calls: "会用", cmd: "输入", ok: ["你拍板", "你确认方案", "你输入命令"], out: "产出：",
+    say: "平常说话就能用", type: "只能输入命令", read: "供 spec 用", calls: "会用", cmd: "输入", ok: ["你拍板", "你确认方案", "你输入命令"], out: "产出：",
     think: ["定方向", "“这个值不值得做？”", "一个能拍板的方案"], spec: ["写清楚", "“写份 spec，拆成任务”", "spec.md"],
     build: ["做出来", "“按 spec 开始做”", "验收过的代码"], ship: ["送到发版前", "", "等你合并的 PR"],
     p1: "缺什么就用什么", p2: "写的时候按需用", p3: "开发中按需用", p4: "做完依次走", p5: "ship 做什么", p6: "随时单独用，不必走流程",
@@ -22,7 +22,7 @@ const T = {
       retro: ["复盘，给规则瘦身", ""], arena: ["几份方案比稿，融成一份", ""], swarm: ["拆成几路同时做", ""] } },
   "zh-TW": {
     title: "mstack：從一個想法，到等你合併的 PR", sub: "平時記住 think、spec、build 三個入口，其餘技能由它們按需呼叫，也可以單獨叫。",
-    say: "平常說話就能用", type: "Claude Code 裡只能輸入指令", read: "供 spec 用", calls: "會用", cmd: "輸入", ok: ["你拍板", "你確認方案", "你輸入指令"], out: "產出：",
+    say: "平常說話就能用", type: "只能輸入指令", read: "供 spec 用", calls: "會用", cmd: "輸入", ok: ["你拍板", "你確認方案", "你輸入指令"], out: "產出：",
     think: ["定方向", "「這個值不值得做？」", "一個能拍板的方案"], spec: ["寫清楚", "「寫份 spec，拆成任務」", "spec.md"],
     build: ["做出來", "「照 spec 開始做」", "驗收過的程式碼"], ship: ["送到發版前", "", "等你合併的 PR"],
     p1: "缺什麼就用什麼", p2: "寫的時候按需用", p3: "開發中按需用", p4: "做完依序走", p5: "ship 做什麼", p6: "隨時單獨用，不必走流程",
@@ -35,7 +35,7 @@ const T = {
       retro: ["回顧，幫規則瘦身", ""], arena: ["幾份方案比稿，融成一份", ""], swarm: ["拆成幾路同時做", ""] } },
   en: {
     title: "mstack: from an idea to a PR ready for you to merge", sub: "Remember think, spec, and build. They call the other skills when needed, or you can use any skill on its own.",
-    say: "Just ask", type: "Command only in Claude Code", read: "read by spec", calls: "uses", cmd: "Type", ok: ["You decide", "You approve", "You run it"], out: "Output: ",
+    say: "Just ask", type: "Command only", read: "read by spec", calls: "uses", cmd: "Type", ok: ["You decide", "You approve", "You run it"], out: "Output: ",
     think: ["Decide", "“Is this worth building?”", "a plan to approve"], spec: ["Define", "“Write a spec, split tasks”", "spec.md"],
     build: ["Implement", "“Start building the spec”", "verified code"], ship: ["Prepare release", "", "a PR to merge"],
     p1: "Fills whatever is missing", p2: "While writing, as needed", p3: "While coding, as needed", p4: "Then, in order", p5: "What ship does", p6: "Use on its own, any time",

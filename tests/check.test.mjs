@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,7 +13,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 function copyRepo() {
   const dir = mkdtempSync(join(tmpdir(), "mstack-check-"));
-  for (const p of ["skills", "plugin.json", ".claude-plugin", "package.json"]) cpSync(join(ROOT, p), join(dir, p), { recursive: true });
+  for (const p of ["skills", "plugin.json", ".claude-plugin", "package.json", "CHANGELOG.md"]) cpSync(join(ROOT, p), join(dir, p), { recursive: true });
   return dir;
 }
 
@@ -111,6 +111,26 @@ test("SKILL.md 没有 frontmatter 时失败", () =>
     mkdirSync(join(dir, "skills", "broken"));
     writeFileSync(join(dir, "skills", "broken", "SKILL.md"), "# no frontmatter\n");
     assert.ok(check(dir).errors.some((e) => e.includes("缺少 YAML frontmatter")));
+  }));
+
+test("只能手动启动的设置在 Claude Code 和 Codex 两端不一致时失败", () =>
+  withCopy((dir) => {
+    rmSync(join(dir, "skills/ship/agents/openai.yaml"));
+    cpSync(join(dir, "skills/arena/agents"), join(dir, "skills/verify/agents"), { recursive: true });
+    const { errors } = check(dir);
+    assert.equal(errors.length, 2, errors.join("\n"));
+    assert.ok(errors.some((e) => e.startsWith("skills/ship/SKILL.md 设了")));
+    assert.ok(errors.some((e) => e.startsWith("skills/verify/agents/openai.yaml 设了")));
+  }));
+
+test("版本号不同步或更新日志缺当前版本时失败", () =>
+  withCopy((dir) => {
+    writeFileSync(join(dir, "package.json"), readFileSync(join(dir, "package.json"), "utf8").replace(/"version": "[^"]+"/, '"version": "9.9.9"'));
+    writeFileSync(join(dir, "CHANGELOG.md"), "# 更新日志\n");
+    const { errors } = check(dir);
+    assert.equal(errors.length, 2, errors.join("\n"));
+    assert.ok(errors.some((e) => e.startsWith("package.json 的 version 9.9.9")));
+    assert.ok(errors.some((e) => e.startsWith("CHANGELOG.md 缺少当前版本")));
   }));
 
 test("从软链接路径运行时也会真正检查", () =>

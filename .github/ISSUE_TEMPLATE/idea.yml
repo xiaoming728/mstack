@@ -1,0 +1,24 @@
+name: 改进建议 / Idea
+description: 想改现有技能，或觉得缺一个技能。 / Change an existing skill, or propose a missing one.
+labels: [enhancement]
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: 技能 / Skill
+      description: 要改哪个；没有合适的就写“新技能”。 / Which one, or "new skill".
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: 真实遇到的问题 / What went wrong
+      description: 哪次使用不够用，后果是什么。只是“这样可能更好”的先不收。 / A real session where it fell short. Hypothetical improvements are not accepted.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: 建议的最小改动 / Smallest change that fixes it
+    validations:
+      required: true

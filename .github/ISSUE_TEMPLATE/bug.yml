@@ -1,0 +1,39 @@
+name: 技能出错 / Bug
+description: 技能在真实使用中做错了。一个 issue 只写一个问题。 / A skill did the wrong thing in real use. One problem per issue.
+labels: [bug]
+body:
+  - type: input
+    id: skill
+    attributes:
+      label: 技能 / Skill
+      placeholder: verify
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / Version
+      description: 插件版本或提交号。 / Plugin version or commit SHA.
+      placeholder: 0.5.2
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: 客户端和模型 / Client and model
+      placeholder: Claude Code 2.1.358, Opus
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: 怎么复现，发生了什么 / Steps and what happened
+      description: 你说了什么，技能做了什么。贴相关片段即可，先去掉密钥和个人信息。 / What you asked and what the skill did. Remove secrets and personal data first.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 本来应该怎样 / What you expected
+    validations:
+      required: true
