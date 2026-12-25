@@ -1,6 +1,7 @@
 ---
 name: arena
 description: 对同一个开放问题并行派出多个候选独立产出，匿名交叉盲评后选一份底稿，再把落选方案里最好的部分手工融入。用于"arena""多模型比稿""出几套独立方案盲评再合并"，或单次尝试容易锁死错误形态的重要任务。只比结构不写完整产物用 design；按切片分摊并行干活用 swarm。
+disable-model-invocation: true
 ---
 
 # Arena

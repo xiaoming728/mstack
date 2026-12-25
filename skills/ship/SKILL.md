@@ -1,6 +1,7 @@
 ---
 name: ship
 description: 把验收过的改动送到可以发版的状态：提交、合入集成分支、写发版清单、提 PR、清理现场，停在等人合并那一步。用于"提个 PR""准备发版""合到 main 然后提 PR""收尾交付"。还没做完或没验收的先用 build、verify；它不合并发版分支，也不部署。
+disable-model-invocation: true
 ---
 
 # Ship

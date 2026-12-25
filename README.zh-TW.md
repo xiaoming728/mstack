@@ -10,17 +10,14 @@ AI 寫程式很快，但也同樣很快會做錯方向、跳過驗證，或改�
 
 ## 快速開始
 
-平時只需記住**三個入口技能**。它們會依需求呼叫其他技能，每個子技能也可以單獨點名或直接用自然語言觸發：
+平時只需記住**三個入口技能**。它們會依需求呼叫其他技能，其餘技能也可以單獨點名或直接用自然語言觸發；`ship`、`arena`、`swarm`、`retro` 影響範圍或花費較大，在 Claude Code 裡只能由你輸入指令啟動：
 
-```text
-think  ──▶  spec  ──▶  build
-(定方向)    (寫清楚)   (實作、審查、驗收)
-```
+![mstack 工作流：think、spec、build、ship，以及 23 個技能各在什麼時候用](docs/workflow.zh-TW.svg)
 
 - 想法還沒定案、不確定值不值得做：用 **`think`**，先查清現況，給出一份能拍板的方案。
 - 方向已定、需要對齊需求與任務：用 **`spec`**，產出一份包含目標、功能地圖、需求與驗收、決策、技術設計與任務表的 `spec.md`。
 - `spec.md` 已定稿、準備動工：用 **`build`**，逐項開發、跑測試，再交給 `review` 與 `verify`，最後詢問要不要更新功能地圖。
-- 驗收過了、準備發版：說一聲，用 **`ship`** 合入整合分支、寫發版清單、提 PR，停在等你合併那一步。
+- 驗收過了、準備發版：輸入 **`/mstack:ship`**，合入整合分支、寫發版清單、提 PR，停在等你合併那一步。
 
 ```text
 /mstack:think 訂單列表開啟要七八秒，該加 Redis 快取還是直接查根因優化？
@@ -135,7 +132,7 @@ cp -R mstack/skills/* ~/.agents/skills/   # 共用技能目錄
 | [review](skills/review/SKILL.md) | 「review 這個分支」 / 「看最近一次提交」 | 對照需求、邊界與規範進行唯讀審查，只留有證據的問題，最多兩輪。 |
 | [verify](skills/verify/SKILL.md) | 「幫我驗收」 / 「確認真的做好了嗎」 | 對照需求在真實執行的程式裡逐條驗收，只查不改，輸出通過、不通過或待補驗。 |
 | [map](skills/map/SKILL.md) | 「建立功能地圖」 / 「功能地圖過時了」 | 建立與維護使用者視角的功能地圖（`features/*.md`）及啟動、操作與清理步驟，供 `spec` 與 `verify` 使用。 |
-| [ship](skills/ship/SKILL.md) | 「提個 PR」 / 「準備發版」 | 把驗收過的改動合入整合分支、寫發版清單、提 PR。不合併發版分支，也不部署。 |
+| [ship](skills/ship/SKILL.md) | 輸入 `/mstack:ship` | 把驗收過的改動合入整合分支、寫發版清單、提 PR。不合併發版分支，也不部署。 |
 
 ### 講清楚（1 個）
 
@@ -143,24 +140,27 @@ cp -R mstack/skills/* ~/.agents/skills/   # 共用技能目錄
 | --- | --- | --- |
 | [show](skills/show/SKILL.md) | 「畫出來給我看」 / 「做張圖給同事看」 | 把程式碼、流程、改動或資料畫出來：簡單的畫在回覆裡，複雜的做成一頁能轉發的 HTML。話只說一遍，內建檢查腳本，檢查線壓到字、文字裁切與篇幅過長。 |
 
-### 並行、復盤與瀏覽器（5 個）
+### 並行、回顧與瀏覽器（5 個）
 
 | 技能 | 平常怎麼說 | 做什麼 |
 | --- | --- | --- |
-| [arena](skills/arena/SKILL.md) | 「多模型比稿」 / 「出幾套獨立方案盲評」 | 同一個問題讓幾個候選各做一份，匿名評審後選一份底稿，再把其他幾份的優點融進來。 |
-| [swarm](skills/swarm/SKILL.md) | 「拆成幾路同時查」 / 「蜂群並行」 | 把工作拆成互不重疊的幾路同時做，最後核對有沒有漏、去掉重複，彙整成一份帶證據的報告。 |
+| [arena](skills/arena/SKILL.md) | 輸入 `/mstack:arena` 加題目 | 同一個問題讓幾個候選各做一份，匿名評審後選一份底稿，再把其他幾份的優點融進來。 |
+| [swarm](skills/swarm/SKILL.md) | 輸入 `/mstack:swarm` 加任務 | 把工作拆成互不重疊的幾路同時做，最後核對有沒有漏、去掉重複，彙整成一份帶證據的報告。 |
 | [guard](skills/guard/SKILL.md) | 「上次說過又犯了」 / 「加一道防線」 | 把反覆犯的錯做成自動檢查，寫錯就報錯，並用真實錯例證明攔得住。 |
-| [retro](skills/retro/SKILL.md) | 「復盤這次對話」 / 「幫 CLAUDE.md 瘦身」 | 把踩過的坑記到對的地方，清掉沒用和重複的規則。先列給你看，同意後再改。 |
-| [browse](skills/browse/SKILL.md) | 「看我瀏覽器裡開著的頁面」 / 「打開網頁點一下」 | 操作真實的 Chrome，每步核實。需要先裝 [browser-harness](https://github.com/browser-use/browser-harness)。 |
+| [retro](skills/retro/SKILL.md) | 輸入 `/mstack:retro`，可加「幫 CLAUDE.md 瘦身」 | 把踩過的坑記到對的地方，清掉沒用和重複的規則。先列給你看，同意後再改。 |
+| [browse](skills/browse/SKILL.md) | 「看我瀏覽器裡開著的頁面」 / 「打開網頁點一下」 | 操作真實的 Chrome，每步核實。測自己開發的頁面時，先用專案自帶的測試工具，測不到的再補。需要先裝 [browser-harness](https://github.com/browser-use/browser-harness)。 |
 
 ### 呼叫關係
 
-[技能關係圖](docs/skills-map.png)（簡體中文）
+全貌見上面的[工作流程圖](#快速開始)。
 
 - **`think`** 依缺口呼叫 `reframe`、`research`、`grill`、`define`、`demo`，拍板後接 `spec`。
 - **`spec`** 依需要呼叫 `grill`、`define`、`demo`、`unslop`，讀取 `map` 維護的功能地圖，定稿後接 `build`。
-- **`build`** 實作時按需呼叫 `design`、`tdd`、`debug`，改動共用介面或資料格式時加跑 `impact`，依序交給 `review` 與 `verify`，交付時詢問是否呼叫 `map` 更新功能地圖。你開口要發版時接 `ship`。
+- **`build`** 實作時按需呼叫 `design`、`tdd`、`debug`，改動共用介面或資料格式時加跑 `impact`，依序交給 `review` 與 `verify`，交付時詢問是否呼叫 `map` 更新功能地圖。要發版時提示你輸入 `/mstack:ship`。
+- **`verify`** 驗網頁時用 `browse` 操作真實瀏覽器。
 - **`retro`** 發現能自動檢查的規則，經你同意後交給 `guard`。
+
+被提到的技能沒安裝時，主技能會直接依那一步的目標自行完成，不會報錯卡住。
 
 ## 會在你的專案裡落地哪些檔案
 

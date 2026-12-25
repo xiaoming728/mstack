@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1288" width="960" height="1288" role="img" aria-labelledby="t d" lang="zh-TW">
+<title id="t">mstack：從一個想法，到等你合併的 PR</title><desc id="d">think → spec → build → ship. 平時記住 think、spec、build 三個入口，其餘技能由它們按需呼叫，也可以單獨叫。</desc>
+<style>
+text{font-family:system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'PingFang TC', 'Microsoft YaHei', 'Microsoft JhengHei', sans-serif;fill:#1e293b}
+.h1{font-size:25px;font-weight:700;fill:#0f172a}.sub{font-size:13.5px;fill:#475569}
+.big{font:700 23px ui-monospace, SFMono-Regular, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace;fill:#1e3a8a}.name{font:700 15px ui-monospace, SFMono-Regular, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace;fill:#1e3a8a}
+.role{font-size:15px;font-weight:600}.what,.step{font-size:13px;fill:#334155}.step{font-size:14.5px;font-weight:600}
+.say{font-size:12.5px;fill:#64748b}.type{font-family:ui-monospace, SFMono-Regular, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace;fill:#b45309}.out{font-size:12.5px;font-weight:600;fill:#15803d}
+.label{font-size:13px;font-weight:600;fill:#475569}.calls{font-size:12px;fill:#475569}.gateText{font-size:12.5px;font-weight:600;fill:#b45309}
+.bg{fill:#f8fafc;stroke:#e2e8f0}.panel{fill:#fff;stroke:#e2e8f0}.card{fill:#fff;stroke:#93b4f5;stroke-width:1.3}.stage{fill:#eff6ff;stroke:#2563eb;stroke-width:2}
+.cmd{fill:#fffbeb;stroke:#f59e0b}.ghost{fill:#f8fafc;stroke:#94a3b8;stroke-dasharray:5 4}.gate{fill:#fffbeb;stroke:#f59e0b}
+.hl{fill:none;stroke:#2563eb;stroke-width:4;opacity:0;animation:glow 12s infinite}.soft{stroke:#93b4f5;stroke-width:3;animation-name:soft}.amber{stroke:#f59e0b}.brief{stroke-width:3;animation-name:brief}
+.dot{fill:#2563eb;opacity:0;animation:right 12s infinite}.down{animation-name:down}
+@keyframes glow{0%{opacity:0}2%,20%{opacity:1}25%,to{opacity:0}}
+@keyframes soft{0%{opacity:0}2%,14%{opacity:1}19%,to{opacity:0}}
+@keyframes brief{0%{opacity:0}1.5%,5%{opacity:1}8%,to{opacity:0}}
+@keyframes right{0%{opacity:0}1%{opacity:1;transform:none}5%{opacity:1;transform:translateX(18px)}6%,to{opacity:0;transform:translateX(18px)}}
+@keyframes down{0%{opacity:0}1%{opacity:1;transform:none}5%{opacity:1;transform:translateY(34px)}6%,to{opacity:0;transform:translateY(34px)}}
+@media(prefers-reduced-motion:reduce){.hl,.dot{animation:none}}
+.line{fill:none;stroke-width:2}.main{stroke:#2563eb}.help{stroke:#64748b}
+</style>
+<defs><marker id="main" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#2563eb"/></marker><marker id="help" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#64748b"/></marker></defs>
+<rect x=".5" y=".5" width="959" height="1287" rx="16" class="bg"/>
+<text x="24" y="46" class="h1">mstack：從一個想法，到等你合併的 PR</text>
+<text x="24" y="72" class="sub">平時記住 think、spec、build 三個入口，其餘技能由它們按需呼叫，也可以單獨叫。</text>
+<rect x="24" y="88" width="16" height="12" rx="3" class="card"/>
+<text x="46" y="99" class="sub">平常說話就能用</text>
+<rect x="196" y="88" width="16" height="12" rx="3" class="card cmd"/>
+<text x="218" y="99" class="sub">Claude Code 裡只能輸入指令</text>
+<g data-skill="think">
+<rect x="24" y="118" width="224" height="208" rx="12" class="stage"/>
+<text x="40" y="196" class="big">think</text>
+<text x="40" y="218" class="role">定方向</text>
+<text x="40" y="240" class="say">「這個值不值得做？」</text>
+<text x="40" y="264" class="out">產出：一個能拍板的方案</text>
+</g>
+<rect x="24" y="118" width="224" height="208" rx="12" class="hl " style="animation-delay:0s"/>
+<rect x="272" y="118" width="664" height="208" rx="12" class="hl soft" style="animation-delay:0.7s"/>
+<circle cx="250" cy="222" r="4.5" class="dot right" style="animation-delay:0.3s"/>
+<rect x="272" y="118" width="664" height="208" rx="12" class="panel"/>
+<text x="288" y="142" class="label">缺什麼就用什麼</text>
+<path d="M248 222H268" class="line help" marker-end="url(#help)"/>
+<g data-skill="reframe">
+<rect x="288" y="154" width="206" height="76" rx="9" class="card"/>
+<text x="300" y="177" class="name">reframe</text>
+<text x="300" y="198" class="what">說得出感覺，說不出要什麼</text>
+<text x="300" y="218" class="say">「我不知道這叫什麼」</text>
+</g>
+<g data-skill="research">
+<rect x="501" y="154" width="206" height="76" rx="9" class="card"/>
+<text x="513" y="177" class="name">research</text>
+<text x="513" y="198" class="what">查事實、現況和歷史原因</text>
+<text x="513" y="218" class="say">「當初為什麼這樣做」</text>
+</g>
+<g data-skill="grill">
+<rect x="714" y="154" width="206" height="76" rx="9" class="card"/>
+<text x="726" y="177" class="name">grill</text>
+<text x="726" y="198" class="what">有幾個決定只能你做</text>
+<text x="726" y="218" class="say">「追問我，問清楚」</text>
+</g>
+<g data-skill="define">
+<rect x="288" y="238" width="206" height="76" rx="9" class="card"/>
+<text x="300" y="261" class="name">define</text>
+<text x="300" y="282" class="what">概念或數字口徑沒定</text>
+<text x="300" y="302" class="say">「這個指標怎麼算」</text>
+</g>
+<g data-skill="demo">
+<rect x="501" y="238" width="206" height="76" rx="9" class="card"/>
+<text x="513" y="261" class="name">demo</text>
+<text x="513" y="282" class="what">看文字判斷不了，要試</text>
+<text x="513" y="302" class="say">「做幾版原型看看」</text>
+</g>
+<path d="M136 326V366" class="line main" marker-end="url(#main)"/>
+<rect x="150" y="335" width="98" height="24" rx="12" class="gate"/>
+<text x="199" y="351" class="gateText" text-anchor="middle">你拍板</text>
+<rect x="150" y="335" width="98" height="24" rx="12" class="hl amber brief" style="animation-delay:2.1s"/>
+<circle cx="136" cy="328" r="4.5" class="dot down" style="animation-delay:2.4s"/>
+<g data-skill="spec">
+<rect x="24" y="370" width="224" height="124" rx="12" class="stage"/>
+<text x="40" y="406" class="big">spec</text>
+<text x="40" y="428" class="role">寫清楚</text>
+<text x="40" y="450" class="say">「寫份 spec，拆成任務」</text>
+<text x="40" y="474" class="out">產出：spec.md</text>
+</g>
+<rect x="24" y="370" width="224" height="124" rx="12" class="hl " style="animation-delay:3s"/>
+<rect x="272" y="370" width="664" height="124" rx="12" class="hl soft" style="animation-delay:3.7s"/>
+<circle cx="250" cy="432" r="4.5" class="dot right" style="animation-delay:3.3s"/>
+<rect x="272" y="370" width="664" height="124" rx="12" class="panel"/>
+<text x="288" y="394" class="label">寫的時候按需用</text>
+<path d="M248 432H268" class="line help" marker-end="url(#help)"/>
+<g data-skill="unslop">
+<rect x="288" y="406" width="206" height="76" rx="9" class="card"/>
+<text x="300" y="429" class="name">unslop</text>
+<text x="300" y="450" class="what">交稿前去掉 AI 腔</text>
+<text x="300" y="470" class="say">「改得像人寫的」</text>
+</g>
+<rect x="501" y="406" width="419" height="76" rx="9" class="ghost"/>
+<text x="513" y="438" class="name">grill · define · demo</text>
+<text x="513" y="460" class="what">和 think 共用，用法同上</text>
+<path d="M136 494V534" class="line main" marker-end="url(#main)"/>
+<rect x="150" y="503" width="98" height="24" rx="12" class="gate"/>
+<text x="199" y="519" class="gateText" text-anchor="middle">你確認方案</text>
+<rect x="150" y="503" width="98" height="24" rx="12" class="hl amber brief" style="animation-delay:5.1s"/>
+<circle cx="136" cy="496" r="4.5" class="dot down" style="animation-delay:5.4s"/>
+<g data-skill="build">
+<rect x="24" y="538" width="224" height="322" rx="12" class="stage"/>
+<text x="40" y="673" class="big">build</text>
+<text x="40" y="695" class="role">做出來</text>
+<text x="40" y="717" class="say">「照 spec 開始做」</text>
+<text x="40" y="741" class="out">產出：驗收過的程式碼</text>
+</g>
+<rect x="24" y="538" width="224" height="322" rx="12" class="hl " style="animation-delay:6s"/>
+<rect x="272" y="538" width="664" height="322" rx="12" class="hl soft" style="animation-delay:6.7s"/>
+<circle cx="250" cy="699" r="4.5" class="dot right" style="animation-delay:6.3s"/>
+<rect x="272" y="538" width="664" height="322" rx="12" class="panel"/>
+<text x="288" y="562" class="label">開發中按需用</text>
+<path d="M248 699H268" class="line help" marker-end="url(#help)"/>
+<g data-skill="design">
+<rect x="288" y="574" width="312" height="76" rx="9" class="card"/>
+<text x="300" y="597" class="name">design</text>
+<text x="300" y="618" class="what">先定介面和資料結構</text>
+<text x="300" y="638" class="say">「比較兩種架構」</text>
+</g>
+<g data-skill="tdd">
+<rect x="608" y="574" width="312" height="76" rx="9" class="card"/>
+<text x="620" y="597" class="name">tdd</text>
+<text x="620" y="618" class="what">先寫會失敗的測試，再寫程式</text>
+<text x="620" y="638" class="say">「先寫測試再改」</text>
+</g>
+<g data-skill="debug">
+<rect x="288" y="658" width="312" height="76" rx="9" class="card"/>
+<text x="300" y="681" class="name">debug</text>
+<text x="588" y="680" class="calls" text-anchor="end">會用 tdd</text>
+<text x="300" y="702" class="what">先重現，再找根因、修復</text>
+<text x="300" y="722" class="say">「查一下為什麼報錯」</text>
+</g>
+<g data-skill="impact">
+<rect x="608" y="658" width="312" height="76" rx="9" class="card"/>
+<text x="620" y="681" class="name">impact</text>
+<text x="620" y="702" class="what">查改動會弄壞哪裡</text>
+<text x="620" y="722" class="say">「這樣改安全嗎」</text>
+</g>
+<text x="288" y="760" class="label">做完依序走</text>
+<g data-skill="review">
+<rect x="288" y="772" width="196" height="76" rx="9" class="card"/>
+<text x="300" y="795" class="name">review</text>
+<text x="300" y="816" class="what">審程式碼，只留有證據的</text>
+<text x="300" y="836" class="say">「review 這個分支」</text>
+</g>
+<rect x="288" y="772" width="196" height="76" rx="9" class="hl brief" style="animation-delay:7s"/>
+<g data-skill="verify">
+<rect x="506" y="772" width="196" height="76" rx="9" class="card"/>
+<text x="518" y="795" class="name">verify</text>
+<text x="690" y="794" class="calls" text-anchor="end">會用 browse</text>
+<text x="518" y="816" class="what">對照需求，真的跑一遍</text>
+<text x="518" y="836" class="say">「幫我驗收」</text>
+</g>
+<rect x="506" y="772" width="196" height="76" rx="9" class="hl brief" style="animation-delay:7.5s"/>
+<path d="M484 810h18" class="line main" marker-end="url(#main)"/>
+<g data-skill="map">
+<rect x="724" y="772" width="196" height="76" rx="9" class="card"/>
+<text x="736" y="795" class="name">map</text>
+<text x="908" y="794" class="calls" text-anchor="end">供 spec 用</text>
+<text x="736" y="816" class="what">你同意後更新功能地圖</text>
+<text x="736" y="836" class="say">「更新功能地圖」</text>
+</g>
+<rect x="724" y="772" width="196" height="76" rx="9" class="hl brief" style="animation-delay:8s"/>
+<path d="M702 810h18" class="line main" marker-end="url(#main)"/>
+<path d="M136 860V900" class="line main" marker-end="url(#main)"/>
+<rect x="150" y="869" width="98" height="24" rx="12" class="gate"/>
+<text x="199" y="885" class="gateText" text-anchor="middle">你輸入指令</text>
+<rect x="150" y="869" width="98" height="24" rx="12" class="hl amber brief" style="animation-delay:8.1s"/>
+<circle cx="136" cy="862" r="4.5" class="dot down" style="animation-delay:8.4s"/>
+<g data-skill="ship">
+<rect x="24" y="904" width="224" height="124" rx="12" class="stage cmd"/>
+<text x="40" y="940" class="big">ship</text>
+<text x="40" y="962" class="role">送到發版前</text>
+<text x="40" y="984" class="say type">輸入 /mstack:ship</text>
+<text x="40" y="1008" class="out">產出：等你合併的 PR</text>
+</g>
+<rect x="24" y="904" width="224" height="124" rx="12" class="hl amber" style="animation-delay:9s"/>
+<rect x="272" y="904" width="664" height="124" rx="12" class="hl soft" style="animation-delay:9.7s"/>
+<circle cx="250" cy="966" r="4.5" class="dot right" style="animation-delay:9.3s"/>
+<rect x="272" y="904" width="664" height="124" rx="12" class="panel"/>
+<text x="288" y="928" class="label">ship 做什麼</text>
+<path d="M248 966H268" class="line help" marker-end="url(#help)"/>
+<text x="288" y="966" class="step">合入整合分支  →  寫發版清單  →  提 PR</text>
+<text x="288" y="994" class="what">停在等你合併這一步：不合併發版分支，也不部署</text>
+<rect x="24" y="1052" width="912" height="212" rx="12" class="panel"/>
+<text x="40" y="1076" class="label">隨時單獨用，不必走流程</text>
+<g data-skill="show">
+<rect x="40" y="1088" width="288" height="76" rx="9" class="card"/>
+<text x="52" y="1111" class="name">show</text>
+<text x="52" y="1132" class="what">把流程、改動畫出來</text>
+<text x="52" y="1152" class="say">「畫出來給我看」</text>
+</g>
+<g data-skill="browse">
+<rect x="336" y="1088" width="288" height="76" rx="9" class="card"/>
+<text x="348" y="1111" class="name">browse</text>
+<text x="348" y="1132" class="what">操作真實瀏覽器</text>
+<text x="348" y="1152" class="say">「打開網頁點一下」</text>
+</g>
+<g data-skill="guard">
+<rect x="632" y="1088" width="288" height="76" rx="9" class="card"/>
+<text x="644" y="1111" class="name">guard</text>
+<text x="644" y="1132" class="what">把反覆犯的錯做成檢查</text>
+<text x="644" y="1152" class="say">「上次說過又犯了」</text>
+</g>
+<g data-skill="arena">
+<rect x="40" y="1172" width="288" height="76" rx="9" class="card cmd"/>
+<text x="52" y="1195" class="name">arena</text>
+<text x="52" y="1216" class="what">幾份方案比稿，融成一份</text>
+<text x="52" y="1236" class="say type">輸入 /mstack:arena</text>
+</g>
+<g data-skill="swarm">
+<rect x="336" y="1172" width="288" height="76" rx="9" class="card cmd"/>
+<text x="348" y="1195" class="name">swarm</text>
+<text x="348" y="1216" class="what">拆成幾路同時做</text>
+<text x="348" y="1236" class="say type">輸入 /mstack:swarm</text>
+</g>
+<g data-skill="retro">
+<rect x="632" y="1172" width="288" height="76" rx="9" class="card cmd"/>
+<text x="644" y="1195" class="name">retro</text>
+<text x="908" y="1194" class="calls" text-anchor="end">會用 guard</text>
+<text x="644" y="1216" class="what">回顧，幫規則瘦身</text>
+<text x="644" y="1236" class="say type">輸入 /mstack:retro</text>
+</g>
+</svg>

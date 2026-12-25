@@ -10,16 +10,14 @@ Fork it, edit it, and make it yours.
 
 ## Get Started
 
-You only need to remember **three entry skills**. Each one calls the others when needed, or you can invoke any skill directly in plain language:
+You only need to remember **three entry skills**. Each one calls the others when needed, or you can invoke the others directly in plain language. `ship`, `arena`, `swarm`, and `retro` have bigger side effects or costs, so in Claude Code they only start when you type the command:
 
-```text
-think  ──▶  spec  ──▶  build
-(decide)    (define)   (implement, review & verify)
-```
+![mstack workflow: think, spec, build, ship, and when each of the 23 skills is used](docs/workflow.svg)
 
 - Start with **`think`** when the direction is still unclear and you want a concrete recommendation before writing anything.
 - Start with **`spec`** when you know what you want and need one `spec.md` covering requirements, feature map, decisions, design, and tasks.
 - Start with **`build`** when `spec.md` is finalized and you want task-by-task implementation, tests, code review, and real-path verification.
+- Type **`/mstack:ship`** when the work is verified: it merges into the integration branch, writes a release checklist, opens the PR, and stops there for you to merge.
 
 ```text
 /mstack:think Should we add Redis caching to the order list, or fix the slow query directly?
@@ -134,7 +132,7 @@ Most coding-agent failures fall into three buckets:
 | [review](skills/review/SKILL.md) | "review this branch" / "check the last commit" | Read-only review against requirements, edge cases, and standards; keeps only proven findings, capped at two rounds. |
 | [verify](skills/verify/SKILL.md) | "verify this is really done" | Read-only acceptance check against each requirement on the real running app; outputs Pass, Fail, or Pending with evidence. |
 | [map](skills/map/SKILL.md) | "build a feature map" / "update the map" | Creates and maintains user-facing feature maps (`features/*.md`) plus runnable start, drive, and cleanup steps used by `spec` and `verify`. |
-| [ship](skills/ship/SKILL.md) | "open a PR" / "get this ready to release" | Merges verified work into the integration branch, writes a release checklist, and opens the PR. Never merges the release branch or deploys. |
+| [ship](skills/ship/SKILL.md) | Type `/mstack:ship` | Merges verified work into the integration branch, writes a release checklist, and opens the PR. Never merges the release branch or deploys. |
 
 ### Explaining (1)
 
@@ -146,19 +144,20 @@ Most coding-agent failures fall into three buckets:
 
 | Skill | Say | What it does |
 | --- | --- | --- |
-| [arena](skills/arena/SKILL.md) | "have several models compete" / "blind-review a few independent takes" | Several candidates solve the same problem independently; a blind review picks a base, then the best parts of the others are worked in. |
-| [swarm](skills/swarm/SKILL.md) | "split this up and check it in parallel" | Splits work into non-overlapping slices, runs them at once, then checks coverage, removes duplicates, and reports with evidence. |
+| [arena](skills/arena/SKILL.md) | Type `/mstack:arena` plus the problem | Several candidates solve the same problem independently; a blind review picks a base, then the best parts of the others are worked in. |
+| [swarm](skills/swarm/SKILL.md) | Type `/mstack:swarm` plus the task | Splits work into non-overlapping slices, runs them at once, then checks coverage, removes duplicates, and reports with evidence. |
 | [guard](skills/guard/SKILL.md) | "you made that mistake again" / "add a guardrail" | Turns a repeated mistake into an automatic check, and proves on the real mistake that the check catches it. |
-| [retro](skills/retro/SKILL.md) | "run a retro on this session" / "trim my CLAUDE.md" | Records lessons where they belong and removes useless or duplicate rules. Lists changes first and edits only after you agree. |
-| [browse](skills/browse/SKILL.md) | "look at the page I have open" / "click through this site" | Drives real Chrome and confirms every step. Requires [browser-harness](https://github.com/browser-use/browser-harness). |
+| [retro](skills/retro/SKILL.md) | Type `/mstack:retro`, optionally with "trim my CLAUDE.md" | Records lessons where they belong and removes useless or duplicate rules. Lists changes first and edits only after you agree. |
+| [browse](skills/browse/SKILL.md) | "look at the page I have open" / "click through this site" | Drives real Chrome and confirms every step. For your own app, it uses the project's existing test tools first and fills the gaps. Requires [browser-harness](https://github.com/browser-use/browser-harness). |
 
 ### How Skills Compose
 
-See the [skill map](docs/skills-map.png) (labels in Chinese).
+See the [workflow diagram](#get-started) above for the full picture.
 
 - **`think`** calls `reframe`, `research`, `grill`, `define`, and `demo` based on what is missing, then hands off to `spec`.
 - **`spec`** calls `grill`, `define`, `demo`, `unslop`, and references the feature map maintained by `map`, then hands off to `build`.
-- **`build`** calls `design`, `tdd`, and `debug` as needed, checks shared changes with `impact`, finishes with `review` and `verify`, and asks whether to update the feature map via `map`. It hands off to `ship` when you ask to release.
+- **`build`** calls `design`, `tdd`, and `debug` as needed, checks shared changes with `impact`, finishes with `review` and `verify`, and asks whether to update the feature map via `map`. When you want to release, it prompts you to type `/mstack:ship`.
+- **`verify`** uses `browse` to check web pages in a real browser.
 - **`retro`** passes rules that can be checked automatically to `guard`, once you agree.
 
 If a referenced skill is not installed, the calling skill carries out that step directly instead of failing.
@@ -213,6 +212,7 @@ mstack/
 │   ├── plugin.json                # Claude Code plugin manifest (must match root plugin.json)
 │   └── marketplace.json           # Claude Code plugin marketplace manifest
 ├── scripts/check.mjs              # Zero-dependency structure and link validator
+├── scripts/workflow-svg.mjs       # Generates the workflow diagram in docs/ (three languages)
 ├── tests/                         # Regression tests for structure and skill scripts
 └── package.json                   # Scripts only, zero runtime dependencies
 ```
@@ -261,7 +261,7 @@ Every skill in mstack was written from scratch after studying the originals and 
 | swarm | pstack `swarm` |
 | guard | pstack `correct` |
 | retro | mattpocock/skills `retro`, pstack `reflect`, `no-prose` |
-| browse | The skill bundled with browser-harness |
+| browse | The skill bundled with browser-harness, [cursor-team-kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) `control-ui` |
 
 `pstack` lives in [cursor/plugins](https://github.com/cursor/plugins). Referenced upstream projects are MIT-licensed unless noted otherwise.
 
