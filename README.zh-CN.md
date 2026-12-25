@@ -10,7 +10,7 @@ AI 写代码很快，但同样很快就会做错方向、跳过验证，或者�
 
 ## 快速上手
 
-平时只需要记住**三个入口技能**。它们会按缺什么去调用其他技能，其余技能也可以直接点名或用平常说话触发；`ship`、`arena`、`swarm`、`retro` 影响范围或花费较大，在 Claude Code 里只能由你输入命令启动：
+平时只需要记住**三个入口技能**。它们会按缺什么去调用其他技能，其余技能也可以直接点名或用平常说话触发；`ship`、`arena`、`swarm`、`retro` 影响范围或花费较大，只能由你输入命令启动。下面的命令以 Claude Code 为例，Codex 里输入 `$` 再选技能：
 
 ![mstack 工作流：think、spec、build、ship，以及 23 个技能各在什么时候用](docs/workflow.zh-CN.svg)
 
@@ -209,6 +209,9 @@ mstack/
 ├── .claude-plugin/
 │   ├── plugin.json                # Claude Code 插件清单（必须与根目录 plugin.json 一致）
 │   └── marketplace.json           # Claude Code 插件市场清单
+├── CHANGELOG.md                   # 每个版本改了什么
+├── CONTRIBUTING.md                # issue、PR 和发版约定
+├── .github/                       # 自动检查、发布流程、issue 和 PR 模板
 ├── scripts/check.mjs              # 零依赖结构与链接检查
 ├── scripts/workflow-svg.mjs       # 生成 docs/ 下三种语言的工作流图
 ├── tests/                         # 结构检查和各 skill 脚本的回归测试
@@ -229,7 +232,7 @@ npm test           # 只跑回归测试
 claude plugin validate .
 ```
 
-新增技能只需新建 `skills/<name>/SKILL.md`，写好 frontmatter（`name` 与目录同名，`description` 不超过 1024 字符），再运行 `npm run verify`。
+新增技能只需新建 `skills/<name>/SKILL.md`，写好 frontmatter（`name` 与目录同名，`description` 不超过 1024 字符），再运行 `npm run verify`。提 issue、PR 和发版的约定见 [CONTRIBUTING.md](CONTRIBUTING.md)，各版本改了什么见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 参考来源
 

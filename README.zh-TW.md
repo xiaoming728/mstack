@@ -10,7 +10,7 @@ AI 寫程式很快，但也同樣很快會做錯方向、跳過驗證，或改�
 
 ## 快速開始
 
-平時只需記住**三個入口技能**。它們會依需求呼叫其他技能，其餘技能也可以單獨點名或直接用自然語言觸發；`ship`、`arena`、`swarm`、`retro` 影響範圍或花費較大，在 Claude Code 裡只能由你輸入指令啟動：
+平時只需記住**三個入口技能**。它們會依需求呼叫其他技能，其餘技能也可以單獨點名或直接用自然語言觸發；`ship`、`arena`、`swarm`、`retro` 影響範圍或花費較大，只能由你輸入指令啟動。下面的指令以 Claude Code 為例，Codex 裡輸入 `$` 再選技能：
 
 ![mstack 工作流：think、spec、build、ship，以及 23 個技能各在什麼時候用](docs/workflow.zh-TW.svg)
 
@@ -211,6 +211,8 @@ npm test           # 只執行回歸測試
 ```
 
 若本機有安裝 Claude Code，也可執行 `claude plugin validate .` 驗證插件清單。
+
+提 issue、PR 和發版的約定見 [CONTRIBUTING.md](CONTRIBUTING.md)，各版本改了什麼見 [CHANGELOG.md](CHANGELOG.md)（皆為簡體中文）。
 
 ## 參考來源
 

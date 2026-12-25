@@ -105,6 +105,13 @@ export function check(root) {
     if (err) errors.push(`plugin.json：${err}`);
     if (typeof plugin.version !== "string" || plugin.version === "") errors.push("plugin.json 缺少 version");
   }
+  if (plugin && pkg && plugin.version !== pkg.version) errors.push(`package.json 的 version ${pkg.version} 与 plugin.json 的 ${plugin.version} 不一致`);
+  // 发布页的内容取自这一节，缺了发版会失败。
+  const changelog = join(root, "CHANGELOG.md");
+  if (!existsSync(changelog)) errors.push("缺少 CHANGELOG.md");
+  else if (plugin && !readFileSync(changelog, "utf8").split(/\r?\n/).some((l) => l.startsWith(`## ${plugin.version} - `))) {
+    errors.push(`CHANGELOG.md 缺少当前版本的一节：## ${plugin.version} - 日期`);
+  }
   if (plugin && claudePlugin && JSON.stringify(plugin) !== JSON.stringify(claudePlugin)) {
     errors.push(".claude-plugin/plugin.json 与根目录 plugin.json 内容不一致");
   }
@@ -142,12 +149,18 @@ export function check(root) {
       else if (fm.name !== entry.name) errors.push(`${rel}：name "${fm.name}" 与目录名 "${entry.name}" 不一致`);
       const descErr = checkDescription(fm.description);
       if (descErr) errors.push(`${rel}：${descErr}`);
+      // 只能手动启动要在两端同时设置：Claude Code 读 frontmatter，Codex 读 agents/openai.yaml。
+      const yaml = join(skillsDir, entry.name, "agents", "openai.yaml");
+      const manual = fm["disable-model-invocation"] === "true";
+      const codexManual = existsSync(yaml) && /^\s+allow_implicit_invocation:\s*false\s*$/m.test(readFileSync(yaml, "utf8"));
+      if (manual && !codexManual) errors.push(`${rel} 设了 disable-model-invocation，skills/${entry.name}/agents/openai.yaml 也要设 policy.allow_implicit_invocation: false`);
+      if (!manual && codexManual) errors.push(`skills/${entry.name}/agents/openai.yaml 设了只能手动启动，${rel} 也要设 disable-model-invocation: true`);
       if (!nameErr && !descErr && fm.name === entry.name) skills.push(entry.name);
     }
   }
 
   for (const entry of readdirSync(root, { withFileTypes: true })) {
-    if (entry.isFile() && /^README(?:\.[^.]+)?\.md$/.test(entry.name)) checkLinks(root, entry.name, errors);
+    if (entry.isFile() && /\.md$/.test(entry.name)) checkLinks(root, entry.name, errors);
   }
 
   return { ok: errors.length === 0, errors, skills };
