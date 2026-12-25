@@ -49,7 +49,13 @@ export function parseFrontmatter(text) {
 function checkLinks(root, rel, errors) {
   const path = join(root, rel);
   if (!existsSync(path)) return;
-  for (const [, target] of readFileSync(path, "utf8").matchAll(/\]\((?![a-z]+:|#)([^)#\s]+)[^)]*\)/g)) {
+  const text = readFileSync(path, "utf8");
+  // 页内锚点按 GitHub 的规则由标题生成：转小写、去标点、空格换连字符。
+  const anchors = new Set([...text.matchAll(/^#+ (.+)$/gm)].map((m) => m[1].trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-")));
+  for (const [, anchor] of text.matchAll(/\]\(#([^)\s]+)\)/g)) {
+    if (!anchors.has(decodeURIComponent(anchor))) errors.push(`${rel} 的页内链接找不到对应标题：#${anchor}`);
+  }
+  for (const [, target] of text.matchAll(/\]\((?![a-z]+:|#)([^)#\s]+)[^)]*\)/g)) {
     if (!existsSync(join(dirname(path), target))) errors.push(`${rel} 的链接指向不存在的文件：${target}`);
   }
 }

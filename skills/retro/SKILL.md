@@ -1,6 +1,7 @@
 ---
 name: retro
 description: 复盘本次对话把长期经验回写到 skill，或审计瘦身 CLAUDE.md、AGENTS.md 和规则文档里的废话与重复条款。用于"复盘这次对话""把刚才的坑记到 skill 里""给规则和文档瘦身""清理没用的指令"。把重复代码错误做成架构/类型/lint 防线用 guard；只润色文字去 AI 腔用 unslop。
+disable-model-invocation: true
 ---
 
 # Retro

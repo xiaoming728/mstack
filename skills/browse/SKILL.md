@@ -48,9 +48,19 @@ PowerShell 的管道会把中文变成问号，先存成文件，再用 `cmd /c 
 2. **点和填**：`click_at_xy(x, y)` 点击，`fill_input(选择器, 文字)` 填表，`upload_file(选择器, 路径)` 传文件。
 3. **每步核实**：点完用 `js(...)` 或 `page_info()` 确认页面真的变了，再走下一步。页面没反应时先看 `page_info()` 里有没有弹窗在等。
 4. **查报错和接口**：操作前先 `cdp("Runtime.enable")`、`cdp("Network.enable")`，操作后等请求回来，再读 `drain_events()`。返回 200 不代表业务成功，要看返回内容。
-5. **留证据**：改了网站上的东西，用 `capture_screenshot(路径)` 存一张图。专用 Chrome 截图前先 `activate_tab(current_tab()["targetId"])`，它没有窗口，不会抢焦点。截图超时就另起一个脚本只截图，还不行就写明没截到，用页面文字作证据。
+5. **留证据**：改了网站上的东西，用 `capture_screenshot(路径)` 存一张图。专用 Chrome 和 `bh-isolated` 截图前先 `activate_tab(current_tab()["targetId"])`，不然会一直等到超时；它们没有窗口，不会抢焦点。截图超时就另起一个脚本只截图，还不行就写明没截到，用页面文字作证据。
 
 其他函数和场景（下载、拖拽、跨域框架等）看 `browser-harness skill`。上面几条通道的参数是统一入口加的，那里查不到。
+
+### 额外：测自己开发的界面
+
+只在验证自家项目的页面时用，操作别人的网站跳过这一节。
+
+1. **先用项目自带的**：找 Playwright、Cypress、Storybook 或现成的浏览器脚本，能测到的就用它跑，同一版代码已有的有效结果直接引用。项目没装的，不为这一次加依赖。
+2. **没测到的再开浏览器补**：只测单个组件的结果，不能当成整个功能通过。写明哪些来自项目测试、哪些是补测的。
+3. **一次只做一个动作**：做完重新取页面再找下一个元素，页面变过之后旧坐标作废。
+4. **要对比就先留改前的**：改前改后用同样的窗口大小、数据和主题。窗口用 `cdp("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=1, mobile=False)`，深色用 `cdp("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "dark"}])`，看浅色时也要明确设成 `light`，`bh-isolated` 默认可能是深色。
+5. **查卡顿才录性能**：先 `cdp("Profiler.enable")`，操作前后各调 `Profiler.start` 和 `Profiler.stop`；内存看 `cdp("Performance.enable")` 之后的 `Performance.getMetrics`。
 
 ## 3. 不能越过的线
 

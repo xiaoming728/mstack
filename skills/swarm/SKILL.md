@@ -1,6 +1,7 @@
 ---
 name: swarm
 description: 并行派出多个子任务分别负责不同切片或同题竞速，等全部结束后核对覆盖率、去重并汇总为一份带证据的报告。用于"swarm""蜂群并行""拆成几路同时查/改/测""并发跑一批检查"。单题多模型比稿并嫁接底稿用 arena；按 spec 逐项开发用 build。
+disable-model-invocation: true
 ---
 
 # Swarm

@@ -10,17 +10,14 @@ AI 写代码很快，但同样很快就会做错方向、跳过验证，或者�
 
 ## 快速上手
 
-平时只需要记住**三个入口技能**。它们会按缺什么去调用其他技能，每个子技能也可以直接点名或用平常说话触发：
+平时只需要记住**三个入口技能**。它们会按缺什么去调用其他技能，其余技能也可以直接点名或用平常说话触发；`ship`、`arena`、`swarm`、`retro` 影响范围或花费较大，在 Claude Code 里只能由你输入命令启动：
 
-```text
-think  ──▶  spec  ──▶  build
-(定方向)    (写清楚)   (开发、审查、验收)
-```
+![mstack 工作流：think、spec、build、ship，以及 23 个技能各在什么时候用](docs/workflow.zh-CN.svg)
 
 - 想法还没定方向、要不要做还不确定：用 **`think`**，先查清现状，给你一个能拍板的方案。
 - 方向定了、要对齐需求和任务：用 **`spec`**，产出一份包含目标、功能地图、需求与验收、决策、技术设计和任务表的 `spec.md`。
 - `spec.md` 已定稿、准备开干：用 **`build`**，逐项开发、跑测试，再交 `review` 和 `verify`，最后问你要不要更新功能地图。
-- 验收过了、准备发版：说一声，用 **`ship`** 合入集成分支、写发版清单、提 PR，停在等你合并那一步。
+- 验收过了、准备发版：输入 **`/mstack:ship`**，合入集成分支、写发版清单、提 PR，停在等你合并那一步。
 
 ```text
 /mstack:think 订单列表打开要七八秒，要不要上 Redis 缓存，还是直接查根因优化？
@@ -135,7 +132,7 @@ cp -R mstack/skills/* ~/.agents/skills/   # 共享技能目录
 | [review](skills/review/SKILL.md) | “review 一下分支” / “看看最近一次提交” | 对照需求、边界和规范做只读审查，只留有证据的问题，最多两轮。 |
 | [verify](skills/verify/SKILL.md) | “帮我验收一下” / “确认真的做好了吗” | 对照需求在真实运行的程序里逐条验收，只查不改，给出通过、不通过或待补验。 |
 | [map](skills/map/SKILL.md) | “建个功能地图” / “功能地图过时了” | 建立和维护用户视角的功能地图（`features/*.md`）以及启动、操作、清理步骤，供 `spec` 和 `verify` 使用。 |
-| [ship](skills/ship/SKILL.md) | “提个 PR” / “准备发版” | 把验收过的改动合入集成分支、写发版清单、提 PR。不合并发版分支，也不部署。 |
+| [ship](skills/ship/SKILL.md) | 输入 `/mstack:ship` | 把验收过的改动合入集成分支、写发版清单、提 PR。不合并发版分支，也不部署。 |
 
 ### 讲清楚（1 个）
 
@@ -147,19 +144,20 @@ cp -R mstack/skills/* ~/.agents/skills/   # 共享技能目录
 
 | 技能 | 平时怎么说 | 做什么 |
 | --- | --- | --- |
-| [arena](skills/arena/SKILL.md) | “多模型比稿” / “出几套独立方案盲评” | 同一个问题让几个候选各做一份，匿名评审后选一份底稿，再把其他几份的优点融进来。 |
-| [swarm](skills/swarm/SKILL.md) | “拆成几路同时查” / “蜂群并行” | 把活拆成互不重叠的几路同时做，最后核对有没有漏、去掉重复，汇总成一份带证据的报告。 |
+| [arena](skills/arena/SKILL.md) | 输入 `/mstack:arena` 加题目 | 同一个问题让几个候选各做一份，匿名评审后选一份底稿，再把其他几份的优点融进来。 |
+| [swarm](skills/swarm/SKILL.md) | 输入 `/mstack:swarm` 加任务 | 把活拆成互不重叠的几路同时做，最后核对有没有漏、去掉重复，汇总成一份带证据的报告。 |
 | [guard](skills/guard/SKILL.md) | “上次说过又犯了” / “加一道防线” | 把反复犯的错做成自动检查，写错就报错，并用真实错例证明拦得住。 |
-| [retro](skills/retro/SKILL.md) | “复盘这次对话” / “给 CLAUDE.md 瘦身” | 把踩过的坑记到对的地方，清掉没用和重复的规则。先列给你看，同意后再改。 |
-| [browse](skills/browse/SKILL.md) | “看我浏览器里开着的页面” / “打开网页点一下” | 操作真实的 Chrome，每步核实。需要先装 [browser-harness](https://github.com/browser-use/browser-harness)。 |
+| [retro](skills/retro/SKILL.md) | 输入 `/mstack:retro`，可加“给 CLAUDE.md 瘦身” | 把踩过的坑记到对的地方，清掉没用和重复的规则。先列给你看，同意后再改。 |
+| [browse](skills/browse/SKILL.md) | “看我浏览器里开着的页面” / “打开网页点一下” | 操作真实的 Chrome，每步核实。测自己开发的页面时，先用项目自带的测试工具，测不到的再补。需要先装 [browser-harness](https://github.com/browser-use/browser-harness)。 |
 
 ### 调用关系
 
-![技能关系图](docs/skills-map.png)
+全貌见上面的[工作流图](#快速上手)。
 
 - **`think`** 按缺口调用 `reframe`、`research`、`grill`、`define`、`demo`，拍板后接 `spec`。
 - **`spec`** 按需调用 `grill`、`define`、`demo`、`unslop`，读取 `map` 维护的功能地图，定稿后接 `build`。
-- **`build`** 开发时按需调用 `design`、`tdd`、`debug`，改公共接口或数据格式时用 `impact`，依次交 `review` 和 `verify`，交付时询问是否调用 `map` 更新功能地图。你开口要发版时接 `ship`。
+- **`build`** 开发时按需调用 `design`、`tdd`、`debug`，改公共接口或数据格式时用 `impact`，依次交 `review` 和 `verify`，交付时询问是否调用 `map` 更新功能地图。要发版时提示你输入 `/mstack:ship`。
+- **`verify`** 验网页时用 `browse` 操作真实浏览器。
 - **`retro`** 发现能自动检查的规则，经你同意后交给 `guard`。
 
 某个被提到的技能没装时，主技能会直接按那一步的目标自己完成，不会报错卡住。
@@ -211,7 +209,8 @@ mstack/
 ├── .claude-plugin/
 │   ├── plugin.json                # Claude Code 插件清单（必须与根目录 plugin.json 一致）
 │   └── marketplace.json           # Claude Code 插件市场清单
-├── scripts/check.mjs              # 零依赖结构与相对链接检查
+├── scripts/check.mjs              # 零依赖结构与链接检查
+├── scripts/workflow-svg.mjs       # 生成 docs/ 下三种语言的工作流图
 ├── tests/                         # 结构检查和各 skill 脚本的回归测试
 └── package.json                   # 只定义 npm 脚本，没有外部依赖
 ```
@@ -260,7 +259,7 @@ claude plugin validate .
 | swarm | pstack `swarm` |
 | guard | pstack `correct` |
 | retro | mattpocock/skills `retro`，pstack `reflect`、`no-prose` |
-| browse | browser-harness 自带的技能 |
+| browse | browser-harness 自带的技能，[cursor-team-kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) `control-ui` |
 
 `pstack` 位于 [cursor/plugins](https://github.com/cursor/plugins)。除注明外，参考项目均为 MIT 许可证。
 

@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1288" width="960" height="1288" role="img" aria-labelledby="t d" lang="en">
+<title id="t">mstack: from an idea to a PR ready for you to merge</title><desc id="d">think → spec → build → ship. Remember think, spec, and build. They call the other skills when needed, or you can use any skill on its own.</desc>
+<style>
+text{font-family:system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'PingFang TC', 'Microsoft YaHei', 'Microsoft JhengHei', sans-serif;fill:#1e293b}
+.h1{font-size:25px;font-weight:700;fill:#0f172a}.sub{font-size:13.5px;fill:#475569}
+.big{font:700 23px ui-monospace, SFMono-Regular, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace;fill:#1e3a8a}.name{font:700 15px ui-monospace, SFMono-Regular, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace;fill:#1e3a8a}
+.role{font-size:15px;font-weight:600}.what,.step{font-size:13px;fill:#334155}.step{font-size:14.5px;font-weight:600}
+.say{font-size:12.5px;fill:#64748b}.type{font-family:ui-monospace, SFMono-Regular, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace;fill:#b45309}.out{font-size:12.5px;font-weight:600;fill:#15803d}
+.label{font-size:13px;font-weight:600;fill:#475569}.calls{font-size:12px;fill:#475569}.gateText{font-size:12.5px;font-weight:600;fill:#b45309}
+.bg{fill:#f8fafc;stroke:#e2e8f0}.panel{fill:#fff;stroke:#e2e8f0}.card{fill:#fff;stroke:#93b4f5;stroke-width:1.3}.stage{fill:#eff6ff;stroke:#2563eb;stroke-width:2}
+.cmd{fill:#fffbeb;stroke:#f59e0b}.ghost{fill:#f8fafc;stroke:#94a3b8;stroke-dasharray:5 4}.gate{fill:#fffbeb;stroke:#f59e0b}
+.hl{fill:none;stroke:#2563eb;stroke-width:4;opacity:0;animation:glow 12s infinite}.soft{stroke:#93b4f5;stroke-width:3;animation-name:soft}.amber{stroke:#f59e0b}.brief{stroke-width:3;animation-name:brief}
+.dot{fill:#2563eb;opacity:0;animation:right 12s infinite}.down{animation-name:down}
+@keyframes glow{0%{opacity:0}2%,20%{opacity:1}25%,to{opacity:0}}
+@keyframes soft{0%{opacity:0}2%,14%{opacity:1}19%,to{opacity:0}}
+@keyframes brief{0%{opacity:0}1.5%,5%{opacity:1}8%,to{opacity:0}}
+@keyframes right{0%{opacity:0}1%{opacity:1;transform:none}5%{opacity:1;transform:translateX(18px)}6%,to{opacity:0;transform:translateX(18px)}}
+@keyframes down{0%{opacity:0}1%{opacity:1;transform:none}5%{opacity:1;transform:translateY(34px)}6%,to{opacity:0;transform:translateY(34px)}}
+@media(prefers-reduced-motion:reduce){.hl,.dot{animation:none}}
+.line{fill:none;stroke-width:2}.main{stroke:#2563eb}.help{stroke:#64748b}
+</style>
+<defs><marker id="main" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#2563eb"/></marker><marker id="help" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#64748b"/></marker></defs>
+<rect x=".5" y=".5" width="959" height="1287" rx="16" class="bg"/>
+<text x="24" y="46" class="h1">mstack: from an idea to a PR ready for you to merge</text>
+<text x="24" y="72" class="sub">Remember think, spec, and build. They call the other skills when needed, or you can use any skill on its own.</text>
+<rect x="24" y="88" width="16" height="12" rx="3" class="card"/>
+<text x="46" y="99" class="sub">Just ask</text>
+<rect x="196" y="88" width="16" height="12" rx="3" class="card cmd"/>
+<text x="218" y="99" class="sub">Command only in Claude Code</text>
+<g data-skill="think">
+<rect x="24" y="118" width="224" height="208" rx="12" class="stage"/>
+<text x="40" y="196" class="big">think</text>
+<text x="40" y="218" class="role">Decide</text>
+<text x="40" y="240" class="say">“Is this worth building?”</text>
+<text x="40" y="264" class="out">Output: a plan to approve</text>
+</g>
+<rect x="24" y="118" width="224" height="208" rx="12" class="hl " style="animation-delay:0s"/>
+<rect x="272" y="118" width="664" height="208" rx="12" class="hl soft" style="animation-delay:0.7s"/>
+<circle cx="250" cy="222" r="4.5" class="dot right" style="animation-delay:0.3s"/>
+<rect x="272" y="118" width="664" height="208" rx="12" class="panel"/>
+<text x="288" y="142" class="label">Fills whatever is missing</text>
+<path d="M248 222H268" class="line help" marker-end="url(#help)"/>
+<g data-skill="reframe">
+<rect x="288" y="154" width="206" height="76" rx="9" class="card"/>
+<text x="300" y="177" class="name">reframe</text>
+<text x="300" y="198" class="what">Names a vague feeling</text>
+<text x="300" y="218" class="say">“What is this called?”</text>
+</g>
+<g data-skill="research">
+<rect x="501" y="154" width="206" height="76" rx="9" class="card"/>
+<text x="513" y="177" class="name">research</text>
+<text x="513" y="198" class="what">Finds facts and history</text>
+<text x="513" y="218" class="say">“Why was it built so?”</text>
+</g>
+<g data-skill="grill">
+<rect x="714" y="154" width="206" height="76" rx="9" class="card"/>
+<text x="726" y="177" class="name">grill</text>
+<text x="726" y="198" class="what">Asks what only you decide</text>
+<text x="726" y="218" class="say">“Grill me on this”</text>
+</g>
+<g data-skill="define">
+<rect x="288" y="238" width="206" height="76" rx="9" class="card"/>
+<text x="300" y="261" class="name">define</text>
+<text x="300" y="282" class="what">Settles terms and metrics</text>
+<text x="300" y="302" class="say">“How is this counted?”</text>
+</g>
+<g data-skill="demo">
+<rect x="501" y="238" width="206" height="76" rx="9" class="card"/>
+<text x="513" y="261" class="name">demo</text>
+<text x="513" y="282" class="what">Lets you try it first</text>
+<text x="513" y="302" class="say">“Mock up a few options”</text>
+</g>
+<path d="M136 326V366" class="line main" marker-end="url(#main)"/>
+<rect x="150" y="335" width="98" height="24" rx="12" class="gate"/>
+<text x="199" y="351" class="gateText" text-anchor="middle">You decide</text>
+<rect x="150" y="335" width="98" height="24" rx="12" class="hl amber brief" style="animation-delay:2.1s"/>
+<circle cx="136" cy="328" r="4.5" class="dot down" style="animation-delay:2.4s"/>
+<g data-skill="spec">
+<rect x="24" y="370" width="224" height="124" rx="12" class="stage"/>
+<text x="40" y="406" class="big">spec</text>
+<text x="40" y="428" class="role">Define</text>
+<text x="40" y="450" class="say">“Write a spec, split tasks”</text>
+<text x="40" y="474" class="out">Output: spec.md</text>
+</g>
+<rect x="24" y="370" width="224" height="124" rx="12" class="hl " style="animation-delay:3s"/>
+<rect x="272" y="370" width="664" height="124" rx="12" class="hl soft" style="animation-delay:3.7s"/>
+<circle cx="250" cy="432" r="4.5" class="dot right" style="animation-delay:3.3s"/>
+<rect x="272" y="370" width="664" height="124" rx="12" class="panel"/>
+<text x="288" y="394" class="label">While writing, as needed</text>
+<path d="M248 432H268" class="line help" marker-end="url(#help)"/>
+<g data-skill="unslop">
+<rect x="288" y="406" width="206" height="76" rx="9" class="card"/>
+<text x="300" y="429" class="name">unslop</text>
+<text x="300" y="450" class="what">Removes AI tone</text>
+<text x="300" y="470" class="say">“Make it sound human”</text>
+</g>
+<rect x="501" y="406" width="419" height="76" rx="9" class="ghost"/>
+<text x="513" y="438" class="name">grill · define · demo</text>
+<text x="513" y="460" class="what">shared with think, used the same way</text>
+<path d="M136 494V534" class="line main" marker-end="url(#main)"/>
+<rect x="150" y="503" width="98" height="24" rx="12" class="gate"/>
+<text x="199" y="519" class="gateText" text-anchor="middle">You approve</text>
+<rect x="150" y="503" width="98" height="24" rx="12" class="hl amber brief" style="animation-delay:5.1s"/>
+<circle cx="136" cy="496" r="4.5" class="dot down" style="animation-delay:5.4s"/>
+<g data-skill="build">
+<rect x="24" y="538" width="224" height="322" rx="12" class="stage"/>
+<text x="40" y="673" class="big">build</text>
+<text x="40" y="695" class="role">Implement</text>
+<text x="40" y="717" class="say">“Start building the spec”</text>
+<text x="40" y="741" class="out">Output: verified code</text>
+</g>
+<rect x="24" y="538" width="224" height="322" rx="12" class="hl " style="animation-delay:6s"/>
+<rect x="272" y="538" width="664" height="322" rx="12" class="hl soft" style="animation-delay:6.7s"/>
+<circle cx="250" cy="699" r="4.5" class="dot right" style="animation-delay:6.3s"/>
+<rect x="272" y="538" width="664" height="322" rx="12" class="panel"/>
+<text x="288" y="562" class="label">While coding, as needed</text>
+<path d="M248 699H268" class="line help" marker-end="url(#help)"/>
+<g data-skill="design">
+<rect x="288" y="574" width="312" height="76" rx="9" class="card"/>
+<text x="300" y="597" class="name">design</text>
+<text x="300" y="618" class="what">Sets interfaces and data first</text>
+<text x="300" y="638" class="say">“Compare two designs”</text>
+</g>
+<g data-skill="tdd">
+<rect x="608" y="574" width="312" height="76" rx="9" class="card"/>
+<text x="620" y="597" class="name">tdd</text>
+<text x="620" y="618" class="what">Failing test first, then code</text>
+<text x="620" y="638" class="say">“Write the test first”</text>
+</g>
+<g data-skill="debug">
+<rect x="288" y="658" width="312" height="76" rx="9" class="card"/>
+<text x="300" y="681" class="name">debug</text>
+<text x="588" y="680" class="calls" text-anchor="end">uses tdd</text>
+<text x="300" y="702" class="what">Reproduces, finds cause, fixes</text>
+<text x="300" y="722" class="say">“Why is this failing?”</text>
+</g>
+<g data-skill="impact">
+<rect x="608" y="658" width="312" height="76" rx="9" class="card"/>
+<text x="620" y="681" class="name">impact</text>
+<text x="620" y="702" class="what">Finds what a change breaks</text>
+<text x="620" y="722" class="say">“Is this change safe?”</text>
+</g>
+<text x="288" y="760" class="label">Then, in order</text>
+<g data-skill="review">
+<rect x="288" y="772" width="196" height="76" rx="9" class="card"/>
+<text x="300" y="795" class="name">review</text>
+<text x="300" y="816" class="what">Keeps proven issues only</text>
+<text x="300" y="836" class="say">“Review this branch”</text>
+</g>
+<rect x="288" y="772" width="196" height="76" rx="9" class="hl brief" style="animation-delay:7s"/>
+<g data-skill="verify">
+<rect x="506" y="772" width="196" height="76" rx="9" class="card"/>
+<text x="518" y="795" class="name">verify</text>
+<text x="690" y="794" class="calls" text-anchor="end">uses browse</text>
+<text x="518" y="816" class="what">Runs it against the spec</text>
+<text x="518" y="836" class="say">“Is it really done?”</text>
+</g>
+<rect x="506" y="772" width="196" height="76" rx="9" class="hl brief" style="animation-delay:7.5s"/>
+<path d="M484 810h18" class="line main" marker-end="url(#main)"/>
+<g data-skill="map">
+<rect x="724" y="772" width="196" height="76" rx="9" class="card"/>
+<text x="736" y="795" class="name">map</text>
+<text x="908" y="794" class="calls" text-anchor="end">read by spec</text>
+<text x="736" y="816" class="what">Updates map if you agree</text>
+<text x="736" y="836" class="say">“Update the map”</text>
+</g>
+<rect x="724" y="772" width="196" height="76" rx="9" class="hl brief" style="animation-delay:8s"/>
+<path d="M702 810h18" class="line main" marker-end="url(#main)"/>
+<path d="M136 860V900" class="line main" marker-end="url(#main)"/>
+<rect x="150" y="869" width="98" height="24" rx="12" class="gate"/>
+<text x="199" y="885" class="gateText" text-anchor="middle">You run it</text>
+<rect x="150" y="869" width="98" height="24" rx="12" class="hl amber brief" style="animation-delay:8.1s"/>
+<circle cx="136" cy="862" r="4.5" class="dot down" style="animation-delay:8.4s"/>
+<g data-skill="ship">
+<rect x="24" y="904" width="224" height="124" rx="12" class="stage cmd"/>
+<text x="40" y="940" class="big">ship</text>
+<text x="40" y="962" class="role">Prepare release</text>
+<text x="40" y="984" class="say type">Type /mstack:ship</text>
+<text x="40" y="1008" class="out">Output: a PR to merge</text>
+</g>
+<rect x="24" y="904" width="224" height="124" rx="12" class="hl amber" style="animation-delay:9s"/>
+<rect x="272" y="904" width="664" height="124" rx="12" class="hl soft" style="animation-delay:9.7s"/>
+<circle cx="250" cy="966" r="4.5" class="dot right" style="animation-delay:9.3s"/>
+<rect x="272" y="904" width="664" height="124" rx="12" class="panel"/>
+<text x="288" y="928" class="label">What ship does</text>
+<path d="M248 966H268" class="line help" marker-end="url(#help)"/>
+<text x="288" y="966" class="step">Merge to integration branch  →  release checklist  →  open PR</text>
+<text x="288" y="994" class="what">Stops there: never merges the release branch, never deploys</text>
+<rect x="24" y="1052" width="912" height="212" rx="12" class="panel"/>
+<text x="40" y="1076" class="label">Use on its own, any time</text>
+<g data-skill="show">
+<rect x="40" y="1088" width="288" height="76" rx="9" class="card"/>
+<text x="52" y="1111" class="name">show</text>
+<text x="52" y="1132" class="what">Draws flows and changes</text>
+<text x="52" y="1152" class="say">“Draw this for me”</text>
+</g>
+<g data-skill="browse">
+<rect x="336" y="1088" width="288" height="76" rx="9" class="card"/>
+<text x="348" y="1111" class="name">browse</text>
+<text x="348" y="1132" class="what">Drives a real browser</text>
+<text x="348" y="1152" class="say">“Click through this site”</text>
+</g>
+<g data-skill="guard">
+<rect x="632" y="1088" width="288" height="76" rx="9" class="card"/>
+<text x="644" y="1111" class="name">guard</text>
+<text x="644" y="1132" class="what">Turns mistakes into checks</text>
+<text x="644" y="1152" class="say">“You did it again”</text>
+</g>
+<g data-skill="arena">
+<rect x="40" y="1172" width="288" height="76" rx="9" class="card cmd"/>
+<text x="52" y="1195" class="name">arena</text>
+<text x="52" y="1216" class="what">Rival drafts, one result</text>
+<text x="52" y="1236" class="say type">Type /mstack:arena</text>
+</g>
+<g data-skill="swarm">
+<rect x="336" y="1172" width="288" height="76" rx="9" class="card cmd"/>
+<text x="348" y="1195" class="name">swarm</text>
+<text x="348" y="1216" class="what">Splits work, runs at once</text>
+<text x="348" y="1236" class="say type">Type /mstack:swarm</text>
+</g>
+<g data-skill="retro">
+<rect x="632" y="1172" width="288" height="76" rx="9" class="card cmd"/>
+<text x="644" y="1195" class="name">retro</text>
+<text x="908" y="1194" class="calls" text-anchor="end">uses guard</text>
+<text x="644" y="1216" class="what">Reviews work, trims rules</text>
+<text x="644" y="1236" class="say type">Type /mstack:retro</text>
+</g>
+</svg>
