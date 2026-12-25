@@ -96,6 +96,12 @@ async function dropSkills(pile) {
     return { el, body, size };
   });
 
+  const draw = () => {
+    for (const { el, body, size } of tiles) el.style.transform = `translate3d(${body.position.x - size / 2}px, ${body.position.y - size / 2}px, 0) rotate(${body.angle}rad)`;
+  };
+  // 先摆到节的上方，否则第一帧会全堆在左上角。
+  draw();
+
   let grab = null;
   let visible = false;
   let frame = 0;
@@ -106,7 +112,7 @@ async function dropSkills(pile) {
     debt = Math.min(debt + (last ? now - last : 16), 50);
     last = now;
     for (; debt >= 16; debt -= 16) Engine.update(engine, 16);
-    for (const { el, body, size } of tiles) el.style.transform = `translate3d(${body.position.x - size / 2}px, ${body.position.y - size / 2}px, 0) rotate(${body.angle}rad)`;
+    draw();
     const awake = grab || tiles.some((t) => !t.body.isSleeping);
     frame = visible && awake ? requestAnimationFrame(tick) : 0;
     if (!frame) last = 0;

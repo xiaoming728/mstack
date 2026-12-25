@@ -276,6 +276,10 @@ Every skill in mstack was written from scratch after studying the originals and 
 
 `pstack` lives in [cursor/plugins](https://github.com/cursor/plugins). Referenced upstream projects are MIT-licensed unless noted otherwise.
 
+## Friendly Links
+
+- [LINUX DO](https://linux.do): a Chinese-language community for developers and tech enthusiasts
+
 ## License
 
 [MIT](LICENSE)

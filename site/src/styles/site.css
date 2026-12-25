@@ -163,6 +163,9 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .stage > li { will-change: transform, translate; }
   @media (hover: hover) { .stage > li { cursor: grab; user-select: none; } .stage > .held { z-index: 9; cursor: grabbing; border-color: var(--link); } }
 
+  /* 静态那堆只给减少动态效果和没开 JS 的人看；会掉落时先藏着，免得露出来又重掉一遍。 */
+  @media (scripting: enabled) { .pile:not(.live) { visibility: hidden; } }
+
   .btn:hover .star, .tip a:hover .star, .nav a:hover .star { animation: spin .7s cubic-bezier(.3, 1.6, .5, 1); }
   @keyframes spin { to { rotate: 216deg; scale: 1; } 50% { scale: 1.5; } }
 
