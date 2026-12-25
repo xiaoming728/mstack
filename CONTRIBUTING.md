@@ -22,6 +22,13 @@ English issues and PRs are welcome.
 
 别的技能调不动它们，正文里要写成“提示用户输入命令”。改完后更新 `scripts/workflow-svg.mjs` 并重新生成图。
 
+## 官网
+
+[mstack.xiaoming728.com](https://mstack.xiaoming728.com) 的代码在 `site/`，技能说明和安装命令构建时从三份 README 读取。
+
+- 本地预览：在 `site/` 里跑 `npm ci`，再跑 `npm run dev`。
+- 发布：合入 `main` 后，只要改到 `site/` 或 `README*.md`，Cloudflare 就自动构建并发布，不用手动部署。
+
 ## 发版
 
 用户装到的内容有变化才升版本，只改仓库自身的不用升。已安装的用户只有在版本号变了之后才会收到更新。
