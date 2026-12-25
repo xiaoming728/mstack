@@ -139,7 +139,12 @@ export function check(root) {
         continue;
       }
       checkLinks(root, rel, errors);
-      const fm = parseFrontmatter(readFileSync(path, "utf8"));
+      const text = readFileSync(path, "utf8");
+      // 正文里的 `/名字` 会被当成要用户输入的命令，指向没有的技能时用户敲了没反应。
+      for (const [, name] of text.matchAll(/`\/(?:mstack:)?([a-z][a-z0-9-]*)`/g)) {
+        if (!existsSync(join(skillsDir, name, "SKILL.md"))) errors.push(`${rel} 提到的命令 /${name} 不是 mstack 里的技能，改成现有技能或直接写出做法`);
+      }
+      const fm = parseFrontmatter(text);
       if (!fm) {
         errors.push(`${rel} 缺少 YAML frontmatter`);
         continue;

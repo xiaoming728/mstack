@@ -123,6 +123,14 @@ test("只能手动启动的设置在 Claude Code 和 Codex 两端不一致时失
     assert.ok(errors.some((e) => e.startsWith("skills/verify/agents/openai.yaml 设了")));
   }));
 
+test("SKILL.md 提到不存在的技能命令时失败", () =>
+  withCopy((dir) => {
+    const path = join(dir, "skills/spec/SKILL.md");
+    writeFileSync(path, readFileSync(path, "utf8") + "\n先跑 `/wayfinder` 或 `/mstack:old`，再跑 `/mstack:ship`。\n");
+    const errors = check(dir).errors.filter((e) => e.includes("提到的命令"));
+    assert.deepEqual(errors.map((e) => e.match(/\/([a-z]+) 不是/)[1]), ["wayfinder", "old"]);
+  }));
+
 test("版本号不同步或更新日志缺当前版本时失败", () =>
   withCopy((dir) => {
     writeFileSync(join(dir, "package.json"), readFileSync(join(dir, "package.json"), "utf8").replace(/"version": "[^"]+"/, '"version": "9.9.9"'));
