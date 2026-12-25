@@ -1,0 +1,178 @@
+---
+import "@fontsource-variable/inter";
+import "../styles/site.css";
+import { LOCALES, type Lang, REPO } from "../lib/i18n";
+
+interface Props { lang: Lang; missing?: boolean }
+const { lang, missing = false } = Astro.props;
+const t = LOCALES[lang];
+const { groups, install, steps, failures } = t.readme;
+const names = groups.flatMap((g) => g.skills.map((s) => s.name));
+const url = (path: string) => new URL(path, Astro.site).href;
+const agents = ["claude", "openai", "cursor"];
+// 与 README「调用关系」一致。
+const calls: Record<string, string[]> = {
+  think: ["reframe", "research", "grill", "define", "demo"],
+  spec: ["grill", "define", "demo", "unslop"],
+  build: ["design", "tdd", "debug", "impact", "review", "verify", "map"],
+  ship: [],
+};
+const home = t.path;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#000000" />
+    <title>{missing ? `404 · mstack` : t.title}</title>
+    <meta name="description" content={t.description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {missing ? <meta name="robots" content="noindex" /> : (
+      <>
+        <link rel="canonical" href={url(t.path)} />
+        {Object.entries(LOCALES).map(([code, l]) => <link rel="alternate" hreflang={code} href={url(l.path)} />)}
+        <link rel="alternate" hreflang="x-default" href={url("/")} />
+      </>
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="mstack" />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:url" content={url(t.path)} />
+    <meta property="og:image" content={url("/og.png")} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.nav.skip}</a>
+    <header class="nav">
+      <div class="wrap">
+        <a class="brand" href={home}><b>m</b>stack</a>
+        <nav>
+          {!missing && <><a class="wide" href="#flow">{t.nav.flow}</a><a href="#skills">{t.nav.skills}</a><a href="#install">{t.nav.install}</a></>}
+          <a href={REPO} aria-label={`GitHub: ${t.star}`}><svg class="star" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3 6.300 6.900.9-5 4.800 1.200 6.900L12 17.600l-6.100 3.300 1.200-6.900-5-4.800 6.900-.9z" /></svg>GitHub</a>
+          <details class="lang">
+            <summary aria-label={`${t.nav.language}: ${t.name}`}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
+              <span class="wide">{t.name}</span>
+            </summary>
+            <ul>{Object.entries(LOCALES).map(([code, l]) => <li><a href={l.path} hreflang={code} lang={code} aria-current={code === lang ? "true" : undefined}>{l.name}</a></li>)}</ul>
+          </details>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      {missing ? (
+        <section class="wrap missing"><h1>404</h1><p>{t.missing}</p><a class="btn main" href={home}>{t.home}</a></section>
+      ) : (
+        <>
+          <section class="hero">
+            <div class="copy">
+              <h1>{t.hero.map((l) => <><span>{l}</span>{" "}</>)}</h1>
+              <p set:html={t.sub(names.length)} />
+              <div class="actions">
+                <a class="btn main" href="#install">{t.installCta}</a>
+                <a class="btn" href="#skills">{t.skillsCta}</a>
+                <a class="btn" href={REPO}>{t.source}</a>
+              </div>
+            </div>
+            <ul class="stage">
+              {t.ideas.map((lines, i) => <li class={`idea i${i}`}>{i === 0 && <div class="bar" aria-hidden="true"><i /><i /><i /></div>}<p>{lines.map((l) => <><span>{l}</span>{" "}</>)}</p></li>)}
+              {agents.map((a, i) => <li class={`tile a${i}`} aria-hidden="true"><img src={`/${a}.svg`} alt="" draggable="false" /></li>)}
+            </ul>
+          </section>
+
+          <section class="wrap flow" id="flow">
+            <h2 class="huge">{t.flow.map((l) => <><span>{l}</span>{" "}</>)}</h2>
+            <ol>
+              {steps.map((s) => (
+                <li>
+                  <h3>{s.name}</h3>
+                  <div>
+                    <p set:html={s.body} />
+                    {calls[s.name].length > 0 && <p class="calls"><span>{t.uses}</span>{calls[s.name].map((c) => <a href={`#${c}`}>{c}</a>)}</p>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section class="wrap why">
+            <h2>{t.why.map((l) => <><span>{l}</span>{" "}</>)}</h2>
+            <ul>{failures.map((f) => <li><h3>{f.title}</h3><p set:html={f.body} /></li>)}</ul>
+          </section>
+
+          <section class="wrap skills" id="skills">
+            <h2 class="huge">{t.skills(names.length)}</h2>
+            <p class="lead">{t.skillsSub}</p>
+            {groups.map((g) => (
+              <div class="group">
+                <h3>{g.title}</h3>
+                <ul>{g.skills.map((s) => <li id={s.name}><a href={s.href}>{s.name}</a><p set:html={s.does} /><p class="say" set:html={s.say} /></li>)}</ul>
+              </div>
+            ))}
+          </section>
+
+          <section class="wrap install" id="install">
+            <h2>{t.install.map((l) => <><span>{l}</span>{" "}</>)}</h2>
+            <p class="lead">{t.installSub}</p>
+            <ul>
+              {install.slice(0, 3).map((m) => (
+                <li>
+                  <div class="head"><h3>{m.name}</h3><button type="button" data-copy data-done={t.copied} data-fail={t.copyFailed} aria-label={`${t.copy}: ${m.name}`}><span aria-live="polite">{t.copy}</span></button></div>
+                  <pre tabindex="0"><code>{m.command}</code></pre>
+                </li>
+              ))}
+            </ul>
+            <a class="more" href={`${REPO}/blob/main/${t.readmeFile}`}>{t.more}</a>
+            <p class="tip"><span>{t.starTip}</span><a href={REPO}><svg class="star" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3 6.300 6.900.9-5 4.800 1.200 6.900L12 17.600l-6.100 3.300 1.200-6.900-5-4.800 6.900-.9z" /></svg>{t.star}</a></p>
+          </section>
+
+          <section class="wrap cta">
+            <h2 class="huge">{t.cta.map((l) => <><span>{l}</span>{" "}</>)}</h2>
+            <div class="actions"><a class="btn main" href="#install">{t.installCta}</a><a class="btn" href={REPO}><svg class="star" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 3 6.300 6.900.9-5 4.800 1.200 6.900L12 17.600l-6.100 3.300 1.200-6.900-5-4.800 6.900-.9z" /></svg>{t.star}</a></div>
+            <div class="pile" aria-hidden="true" data-names={names.join(" ")}>
+              {["spec", "tdd", "build", "map", "verify", "grill", "think", "ship"].map((n) => <span class="tile">{n}</span>)}
+            </div>
+          </section>
+        </>
+      )}
+    </main>
+
+    <footer><div class="wrap"><span>mstack · {t.made}</span><nav><a href={REPO}>GitHub</a><a href={`${REPO}/blob/main/CHANGELOG.md`}>Changelog</a><a href="https://agentskills.io">Agent Skills</a></nav></div></footer>
+
+    <script>
+      import { burst, start } from "../lib/motion.js";
+      start();
+
+      const lang = document.querySelector<HTMLDetailsElement>(".lang")!;
+      document.addEventListener("click", (e) => { if (!lang.contains(e.target as Node)) lang.open = false; });
+      lang.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        lang.open = false;
+        lang.querySelector("summary")!.focus();
+      });
+
+      for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+        const label = button.querySelector("span")!;
+        const idle = label.textContent;
+        const code = button.closest("li")!.querySelector("code")!;
+        button.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(code.textContent!);
+            label.textContent = button.dataset.done!;
+            burst(button);
+          } catch {
+            // 浏览器不给剪贴板权限时，选中命令让用户自己按 Ctrl+C。
+            getSelection()!.selectAllChildren(code);
+            label.textContent = button.dataset.fail!;
+          }
+          setTimeout(() => (label.textContent = idle), 2000);
+        });
+      }
+    </script>
+  </body>
+</html>
