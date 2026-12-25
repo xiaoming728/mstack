@@ -226,6 +226,10 @@ npm test           # 只執行回歸測試
 
 所有技能皆在研讀上游原文後依同一套工作流重新撰寫，詳見英文版 [README.md](README.md#credits--references) 與簡體中文版 [README.zh-CN.md](README.zh-CN.md#参考来源)。
 
+## 友情連結
+
+- [LINUX DO](https://linux.do)：中文技術社群
+
 ## 授權條款
 
 [MIT](LICENSE)

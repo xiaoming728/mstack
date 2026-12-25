@@ -274,6 +274,10 @@ claude plugin validate .
 
 `pstack` 位于 [cursor/plugins](https://github.com/cursor/plugins)。除注明外，参考项目均为 MIT 许可证。
 
+## 友情链接
+
+- [LINUX DO](https://linux.do)：中文技术社区
+
 ## 许可证
 
 [MIT](LICENSE)
