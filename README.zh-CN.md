@@ -2,6 +2,8 @@
 
 # mstack
 
+**官网：[mstack.xiaoming728.com](https://mstack.xiaoming728.com/zh-cn)**
+
 我日常写工程代码用的 agent skills 集合：从把模糊想法理顺，到写出可直接开发的 spec，再到开发、审查和真实路径验收。兼容 Claude Code、Codex、Cursor 及支持 [Agent Skills](https://agentskills.io) 规范的工具。
 
 AI 写代码很快，但同样很快就会做错方向、跳过验证，或者改坏两三个文件之外的老功能。**mstack** 是一套小而可组合的 23 个技能，帮你少返工、写对并真验证，不把你锁死在笨重的框架里。

@@ -2,6 +2,8 @@
 
 # mstack
 
+**Website: [mstack.xiaoming728.com](https://mstack.xiaoming728.com)**
+
 The agent skills I use every day for real engineering work, from sorting out a fuzzy idea to verifying the shipped code. Compatible with Claude Code, Codex, Cursor, and any agent that supports [Agent Skills](https://agentskills.io).
 
 Agents are fast at writing code and just as fast at building the wrong thing, skipping verification, or breaking a feature two files away. **mstack** is a small, composable set of 23 skills built to stop those failure modes without locking you into a heavy framework.
