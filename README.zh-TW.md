@@ -2,6 +2,8 @@
 
 # mstack
 
+**官網：[mstack.xiaoming728.com](https://mstack.xiaoming728.com/zh-tw)**
+
 我日常開發使用的 agent skills 集合：從釐清模糊想法、撰寫可直接開發的 spec，到實作、審查與真實路徑驗收。相容 Claude Code、Codex、Cursor 及支援 [Agent Skills](https://agentskills.io) 規範的工具。
 
 AI 寫程式很快，但也同樣很快會做錯方向、跳過驗證，或改壞其他檔案的既有功能。**mstack** 是一組小巧可組合的 23 個技能，重點在於先想清楚、寫對並確實驗證，而不把你鎖死在厚重框架裡。
