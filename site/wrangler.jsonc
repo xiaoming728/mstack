@@ -1,5 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  // 名字要和 Cloudflare 上连接本仓库的 Worker 一致，改了自动发布会失败。
   "name": "mstack-site",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
