@@ -48,6 +48,7 @@ AI 寫程式很快，但也同樣很快會做錯方向、跳過驗證，或改�
 第三方插件市場預設不自動更新，手動更新指令：
 
 ```bash
+claude plugin marketplace update xiaoming728-mstack
 claude plugin update mstack@xiaoming728-mstack
 ```
 
@@ -61,7 +62,7 @@ codex plugin marketplace add xiaoming728/mstack
 codex plugin add mstack@xiaoming728-mstack
 ```
 
-更新市場快照：
+更新到最新版：
 
 ```bash
 codex plugin marketplace upgrade xiaoming728-mstack
@@ -90,9 +91,14 @@ npx skills@latest update
 
 ```bash
 git clone https://github.com/xiaoming728/mstack.git
-cp -R mstack/skills/* ~/.claude/skills/   # Claude Code
-cp -R mstack/skills/* ~/.codex/skills/    # Codex
-cp -R mstack/skills/* ~/.agents/skills/   # 共用技能目錄
+```
+
+再依你的用戶端選一行執行：
+
+```bash
+mkdir -p ~/.claude/skills && cp -R mstack/skills/* ~/.claude/skills/   # Claude Code
+mkdir -p ~/.codex/skills && cp -R mstack/skills/* ~/.codex/skills/     # Codex
+mkdir -p ~/.agents/skills && cp -R mstack/skills/* ~/.agents/skills/   # 共用技能目錄
 ```
 
 </details>

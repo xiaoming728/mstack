@@ -48,6 +48,7 @@ Or add the marketplace first, then install:
 Third-party marketplaces leave auto-update off by default. Update manually with:
 
 ```bash
+claude plugin marketplace update xiaoming728-mstack
 claude plugin update mstack@xiaoming728-mstack
 ```
 
@@ -61,7 +62,7 @@ codex plugin marketplace add xiaoming728/mstack
 codex plugin add mstack@xiaoming728-mstack
 ```
 
-Refresh the marketplace snapshot with:
+Update to the latest version:
 
 ```bash
 codex plugin marketplace upgrade xiaoming728-mstack
@@ -90,9 +91,14 @@ npx skills@latest update
 
 ```bash
 git clone https://github.com/xiaoming728/mstack.git
-cp -R mstack/skills/* ~/.claude/skills/   # Claude Code
-cp -R mstack/skills/* ~/.codex/skills/    # Codex
-cp -R mstack/skills/* ~/.agents/skills/   # Shared agents directory
+```
+
+Then run the line for your client:
+
+```bash
+mkdir -p ~/.claude/skills && cp -R mstack/skills/* ~/.claude/skills/   # Claude Code
+mkdir -p ~/.codex/skills && cp -R mstack/skills/* ~/.codex/skills/     # Codex
+mkdir -p ~/.agents/skills && cp -R mstack/skills/* ~/.agents/skills/   # Shared agents directory
 ```
 
 </details>
