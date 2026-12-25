@@ -83,14 +83,47 @@ h1:lang(zh) { font-size: calc(var(--u) * 94); }
 
 section:not(.hero) { position: relative; padding-top: clamp(96px, 13vw, 180px); }
 .flow { padding-top: 72px !important; }
-.flow ol { margin-top: 72px; border-top: 1px solid var(--line); }
-.flow li { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; padding: 40px 0; border-bottom: 1px solid var(--line); }
-.flow h3 { font-size: clamp(52px, 7.4vw, 106px); font-weight: 600; letter-spacing: -.055em; line-height: 1; }
-.flow p { color: var(--muted); font-size: 17px; }
-.calls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
-.calls span { margin-right: 6px; font-size: 14px; }
-.calls a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 9px; background: #111; color: var(--fg); font: 600 13px var(--mono); transition: transform .18s, border-color .18s; }
-.calls a:hover { transform: translateY(-2px); border-color: var(--link); }
+/* 联动图：左边说明，中间主线，右边被调用的技能。入口所在的行很矮，连线从入口水平伸出，再上下接到技能。 */
+.map { --hub: clamp(112px, 11.5vw, 156px); --s: clamp(76px, 7.4vw, 96px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--hub) minmax(440px, 1.35fr); grid-template-rows: auto 72px 208px 72px auto auto 72px 208px 72px 176px; column-gap: clamp(36px, 5vw, 72px); margin-top: 88px; }
+.map > li { display: contents; }
+.map > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.map path, .map line { fill: none; stroke: #2e2e2e; stroke-width: 2; }
+.map .lit { stroke: var(--link); }
+.map path.lit { stroke-dasharray: 1; }
+.map circle { fill: var(--link); filter: drop-shadow(0 0 8px var(--link)); }
+.at-think { grid-row: 2; } .at-spec { grid-row: 4; } .at-build { grid-row: 7; } .at-ship { grid-row: 9; }
+.hub { z-index: 1; grid-column: 2; align-self: center; }
+.hub .tile { --s: var(--hub); --r: -4deg; font-size: calc(var(--hub) * .235); }
+.at-spec .tile { --r: 3deg; } .at-build .tile { --r: -3deg; } .at-ship .tile { --r: 5deg; }
+.about { grid-column: 1; align-self: center; color: var(--muted); font-size: 17px; }
+.uses { grid-column: 3; display: flex; align-items: center; gap: clamp(12px, 1.6vw, 22px); padding-block: 18px; }
+.uses p { order: 1; margin-left: 4px; color: var(--muted); font-size: 14px; line-height: 1.35; }
+.uses .tile { z-index: 1; flex: none; --r: -3deg; font-size: 14px; }
+.uses .tile:nth-of-type(even) { --r: 4deg; }
+.g-gaps { grid-row: 1; } .g-shared { grid-row: 3; } .g-write { grid-row: 5; } .g-dev { grid-row: 6; } .g-after { grid-row: 8; align-self: start; }
+.map .tile { position: relative; transition: transform .18s, border-color .4s, background .4s, color .4s, opacity .18s; }
+.map .tile:hover { transform: translateY(-3px); }
+.g-after .tile + .tile::before { content: "→"; position: absolute; right: 100%; width: clamp(12px, 1.6vw, 22px); text-align: center; color: var(--link); font: 600 clamp(13px, 1.25vw, 18px)/1 "Inter Variable", sans-serif; }
+.hub .tile { border-color: transparent; background: var(--blue); color: #fff; }
+.uses .tile { border-color: var(--link); }
+.gate { z-index: 1; grid-column: 2; place-self: center; white-space: nowrap; }
+.gate span { display: block; padding: 7px 14px; border: 1px solid var(--warn); border-radius: 99px; background: #000; color: var(--warn); font-size: 14px; font-weight: 600; line-height: 1.3; transition: background .3s, color .3s, border-color .3s; }
+.gate-0 { grid-row: 3; } .gate-1 { grid-row: 5 / 7; } .gate-2 { grid-row: 8; } .gate-3 { grid-row: 10; align-self: end; }
+.gate-3 span { background: var(--warn); color: #000; }
+/* 还没走到的部分先压暗；.play 只在允许动态效果时由脚本加上。 */
+.map.play path.lit { stroke-dashoffset: 1; transition: stroke-dashoffset .7s cubic-bezier(.3, .7, .3, 1) var(--d, 0s); }
+.map.play path.lit.on { stroke-dashoffset: 0; }
+.map.play :is(.hub, .uses) .tile:not(.on) { border-color: var(--line-strong); background: #111; color: var(--dim); }
+.map.play .tile:not(.on)::before { color: var(--dim); }
+.map.play .tile.on { animation: wake .5s var(--d, 0s) backwards; }
+.map.play .tile.again { animation-name: again; }
+.map.play .gate:not(.on) span { border-color: var(--line-strong); background: #000; color: var(--dim); }
+.map.play .gate.wait span { background: var(--warn); color: #000; }
+@keyframes wake { 50% { scale: 1.12; } }
+@keyframes again { 50% { scale: 1.12; } }
+/* 指着某个技能时，只留和它有关的线。 */
+.map.pick .tile:not(.hot), .map.pick path.lit:not(.hot) { opacity: .22; }
+.map.pick path.lit.hot { stroke-dashoffset: 0; transition-delay: 0s; }
 
 .why ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 64px; }
 .why li { padding-top: 24px; border-top: 1px solid var(--line-strong); }
@@ -176,14 +209,6 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
     section:not(.hero) h2 span:nth-child(even) { --from: 18vw; }
     @keyframes slide { from { translate: var(--from, -9vw) 0; } }
 
-    .flow li { position: relative; }
-    .flow li::before { content: ""; position: absolute; top: -1px; left: 0; width: 100%; height: 2px; background: linear-gradient(90deg, var(--blue), var(--link)); transform-origin: left; animation: beam linear both; animation-timeline: view(); animation-range: cover 12% cover 45%; }
-    @keyframes beam { from { scale: 0 1; } }
-    .flow h3 { width: fit-content; padding-bottom: .12em; background: linear-gradient(90deg, var(--fg) 50%, #4a4a4a 50%) 0 0 / 200% 100%; background-clip: text; color: transparent; animation: fill linear both; animation-timeline: view(); animation-range: cover 14% cover 42%; }
-    @keyframes fill { from { background-position: 100% 0; } to { background-position: 0 0; } }
-    .calls a { animation: pop linear both; animation-timeline: view(); animation-range: entry 20% cover calc(20% + var(--n, 0) * 2.500%); }
-    .calls a:nth-of-type(2) { --n: 1; } .calls a:nth-of-type(3) { --n: 2; } .calls a:nth-of-type(4) { --n: 3; } .calls a:nth-of-type(5) { --n: 4; } .calls a:nth-of-type(6) { --n: 5; } .calls a:nth-of-type(7) { --n: 6; }
-    @keyframes pop { from { scale: .4; opacity: 0; } }
     .why li { animation: lift linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
     .why li:nth-child(2) { --from: 130px; } .why li:nth-child(3) { --from: 200px; }
     @keyframes lift { from { translate: 0 var(--from, 60px); } }
@@ -200,8 +225,20 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .copy .actions { max-width: 520px; }
   .stage { --u: calc(100vw / 740); --x0: calc(var(--u) * 22); position: relative; height: calc(var(--u) * 810); margin-top: 16px; }
   .huge span + span { margin-left: 0; }
-  .flow li { grid-template-columns: 1fr; gap: 16px; padding: 32px 0; }
-  .calls a { min-height: 44px; }
+  /* 联动图改成竖排：主线靠左，技能变成短标签，连线从主线旁边绕进去。 */
+  .map { --hub: 76px; grid-template-columns: var(--hub) minmax(0, 1fr); grid-template-rows: none; column-gap: 16px; margin-top: 56px; }
+  .map :is(.hub, .about, .uses, .gate) { grid-row: auto; }
+  .hub { grid-column: 1; }
+  .about, .uses { grid-column: 2; }
+  .uses, .g-after { flex-wrap: wrap; align-self: auto; gap: 0 8px; padding-block: 28px 0; }
+  .uses p { order: 0; width: 100%; margin: 0 0 26px; }
+  .uses .tile { --r: 0deg; width: auto; height: 44px; padding: 0 9px; border-radius: 11px; font-size: 13px; }
+  .uses .tile:nth-of-type(even) { --r: 0deg; }
+  .g-after .tile + .tile { margin-left: 12px; }
+  .g-after .tile + .tile::before { width: 20px; font-size: 15px; }
+  .map .gate { grid-column: 1 / -1; place-self: center start; margin-block: 44px; padding-left: calc(var(--hub) + 16px); }
+  .gate::before { content: ""; position: absolute; left: calc(var(--hub) / 2 - 7px); width: 14px; height: 14px; margin-top: 10px; border: 2px solid var(--warn); border-radius: 50%; background: #000; }
+  .map .gate-3 { margin-bottom: 0; }
   .why ul { grid-template-columns: 1fr; gap: 36px; margin-top: 44px; }
   .group { grid-template-columns: 1fr; gap: 16px; margin-top: 56px; }
   .group h3 { font-size: 22px; }
@@ -215,4 +252,12 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .cta { padding-bottom: 330px; }
   .pile { right: auto; left: 50%; margin-left: -280px; scale: .64; transform-origin: bottom; }
 }
+/* 最多四个技能一行，小屏缩小字号也不换行，换行会让连线打结。 */
+@media (max-width: 430px) {
+  .map { --hub: 52px; column-gap: 12px; }
+  .map .uses { gap: 0 5px; }
+  .map .uses .tile { padding: 0 6px; }
+  .map .gate { padding-left: calc(var(--hub) + 12px); }
+}
+@media (max-width: 340px) { .map .uses .tile { padding: 0 4px; font-size: 11px; } }
 @media (max-width: 360px) { .nav .star { display: none; } .nav nav > a, summary { padding: 0 5px; } }

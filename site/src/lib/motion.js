@@ -1,4 +1,4 @@
-// 全站动效。系统开了「减少动态效果」时，这里什么都不启动，页面保持静态排版。
+// 全站动效。系统开了「减少动态效果」时，只画出联动图的连线，其余保持静态排版。
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
 /** 首屏卡片：跟着鼠标错位，能抓起来甩，松手弹回原位。 */
@@ -58,6 +58,131 @@ function heroCards() {
     it.el.addEventListener("pointerup", drop);
     it.el.addEventListener("pointercancel", drop);
   }
+}
+
+/** 联动图：主线随滚动往下走，走到哪一步就点亮那一步调用的技能，遇到要你拍板的地方停一下。 */
+function skillMap(map) {
+  const NS = "http://www.w3.org/2000/svg";
+  const HOLD = 70;
+  const make = (tag, cls, parent) => { const el = document.createElementNS(NS, tag); el.setAttribute("class", cls); parent.append(el); return el; };
+  const svg = make("svg", "", map);
+  svg.setAttribute("aria-hidden", "true");
+  const base = make("g", "", svg);
+  const top = make("g", "", svg);
+  const rail = make("line", "", base);
+  const spine = make("line", "lit", top);
+
+  const nodes = [...map.querySelectorAll("[data-node]")].map((el) => ({ el, gate: el.classList.contains("gate"), y: 0 }));
+  const hubs = Object.fromEntries([...map.querySelectorAll(".hub .tile")].map((el) => [el.dataset.name, el]));
+  const skills = [...map.querySelectorAll("[data-by]")];
+  const edges = Object.keys(hubs).flatMap((from) => skills.filter((el) => el.dataset.by.split(" ").includes(from)).map((el, i) => {
+    const lit = make("path", "lit", top);
+    lit.setAttribute("pathLength", "1");
+    lit.style.setProperty("--d", `${i * 0.09}s`);
+    return { from, el, i, base: make("path", "", base), lit };
+  }));
+
+  // 倾斜和弹跳都不影响 offset 系列的值，连线不会跟着抖。
+  const box = (el) => {
+    let x = 0, y = 0;
+    for (let n = el; n !== map; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+    return { x, y, w: el.offsetWidth, h: el.offsetHeight, cx: x + el.offsetWidth / 2, cy: y + el.offsetHeight / 2 };
+  };
+  const place = () => {
+    for (const n of nodes) n.y = box(n.gate ? n.el.firstElementChild : n.el).cy;
+    const cx = box(hubs.think).cx;
+    for (const line of [rail, spine]) { line.setAttribute("x1", cx); line.setAttribute("x2", cx); line.setAttribute("y1", nodes[0].y); }
+    rail.setAttribute("y2", nodes.at(-1).y);
+    const narrow = matchMedia("(max-width: 900px)").matches;
+    for (const e of edges) {
+      const h = box(hubs[e.from]);
+      const s = box(e.el);
+      const down = s.cy > h.cy ? 1 : -1;
+      const end = s.cy - down * (s.h / 2 - 6);
+      const r = 10;
+      let d;
+      if (narrow) {
+        const x = h.x + h.w - 12;
+        const y = s.cy - down * (s.h / 2 + 14);
+        d = `M${x} ${h.cy}V${y - down * r}Q${x} ${y} ${x + r} ${y}H${s.cx - r}Q${s.cx} ${y} ${s.cx} ${y + down * r}V${end}`;
+      } else d = `M${h.cx} ${h.cy}H${s.cx - r}Q${s.cx} ${h.cy} ${s.cx} ${h.cy + down * r}V${end}`;
+      e.base.setAttribute("d", d);
+      e.lit.setAttribute("d", d);
+    }
+  };
+  place();
+
+  const pick = (name) => {
+    map.classList.toggle("pick", Boolean(name));
+    for (const el of map.querySelectorAll(".hot")) el.classList.remove("hot");
+    if (!name) return;
+    map.querySelector(`[data-name="${name}"]`).classList.add("hot");
+    for (const e of edges) if (e.from === name || e.el.dataset.name === name) for (const el of [e.lit, e.el, hubs[e.from]]) el.classList.add("hot");
+  };
+  for (const el of [...Object.values(hubs), ...skills]) {
+    el.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") pick(el.dataset.name); });
+    el.addEventListener("pointerleave", () => pick());
+    el.addEventListener("focus", () => { if (el.matches(":focus-visible")) pick(el.dataset.name); });
+    el.addEventListener("blur", () => pick());
+  }
+
+  if (calm.matches) {
+    spine.setAttribute("y2", nodes.at(-1).y);
+    new ResizeObserver(() => { place(); spine.setAttribute("y2", nodes.at(-1).y); }).observe(map);
+    return;
+  }
+
+  map.classList.add("play");
+  const dot = make("circle", "", svg);
+  dot.setAttribute("r", 5);
+  let head = nodes[0].y;
+  let goal = head;
+  let frame = 0;
+  const light = (n) => {
+    n.el.classList.add("on");
+    if (n.gate) return;
+    const hub = n.el.firstElementChild;
+    hub.classList.add("on");
+    for (const e of edges) {
+      if (e.from !== hub.dataset.name) continue;
+      e.lit.classList.add("on");
+      e.el.style.setProperty("--d", `${0.35 + e.i * 0.09}s`);
+      e.el.classList.add(e.el.classList.contains("on") ? "again" : "on");
+    }
+  };
+  // 过了拍板点先停 HOLD 像素，再用同样的距离追上来。
+  const aim = () => {
+    const raw = innerHeight * 0.62 - map.getBoundingClientRect().top;
+    let y = raw;
+    for (const n of nodes) {
+      if (!n.gate || raw < n.y || raw > n.y + HOLD * 2) continue;
+      y = n.y + Math.max(0, raw - n.y - HOLD) * 2;
+    }
+    goal = Math.max(goal, Math.min(nodes.at(-1).y, y));
+    return raw;
+  };
+  const step = () => {
+    const raw = aim();
+    head += (goal - head) * 0.16;
+    if (goal - head < 0.5) head = goal;
+    for (const n of nodes) {
+      if (raw > n.y - 1 && head >= n.y - 1 && !n.el.classList.contains("on")) light(n);
+      if (n.gate) n.el.classList.toggle("wait", Math.abs(head - n.y) < 1);
+    }
+    spine.setAttribute("y2", head);
+    dot.setAttribute("cx", spine.getAttribute("x1"));
+    dot.setAttribute("cy", head);
+    frame = head < goal ? requestAnimationFrame(step) : 0;
+  };
+  const run = () => { frame ||= requestAnimationFrame(step); };
+  addEventListener("scroll", run, { passive: true });
+  // 换屏宽后各步的位置全变了：按已点亮的最后一步重新定位主线。
+  new ResizeObserver(() => {
+    place();
+    const last = nodes.filter((n) => n.el.classList.contains("on")).at(-1) ?? nodes[0];
+    head = goal = last.y;
+    run();
+  }).observe(map);
 }
 
 /** 页尾：技能方块按重力掉下来，落在页脚线上。 */
@@ -174,6 +299,8 @@ export function burst(from) {
 }
 
 export function start() {
+  const map = document.querySelector(".map");
+  if (map) skillMap(map);
   const pile = document.querySelector(".pile");
   if (calm.matches || !pile) return;
   heroCards();

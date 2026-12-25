@@ -1,6 +1,7 @@
 ---
 import "@fontsource-variable/inter";
 import "../styles/site.css";
+import { FLOW } from "../lib/flow.mjs";
 import { BLOG, LOCALES, type Lang, REPO } from "../lib/i18n";
 
 interface Props { lang: Lang; missing?: boolean }
@@ -10,13 +11,7 @@ const { groups, install, steps, failures } = t.readme;
 const names = groups.flatMap((g) => g.skills.map((s) => s.name));
 const url = (path: string) => new URL(path, Astro.site).href;
 const agents = ["claude", "openai", "cursor"];
-// 与 README「调用关系」一致。
-const calls: Record<string, string[]> = {
-  think: ["reframe", "research", "grill", "define", "demo"],
-  spec: ["grill", "define", "demo", "unslop"],
-  build: ["design", "tdd", "debug", "impact", "review", "verify", "map"],
-  ship: [],
-};
+const step = Object.fromEntries(steps.map((s) => [s.name, s.body]));
 const home = t.path;
 ---
 <!doctype html>
@@ -88,14 +83,18 @@ const home = t.path;
 
           <section class="wrap flow" id="flow">
             <h2 class="huge">{t.flow.map((l) => <><span>{l}</span>{" "}</>)}</h2>
-            <ol>
-              {steps.map((s) => (
+            <ol class="map">
+              {FLOW.map((f, i) => (
                 <li>
-                  <h3>{s.name}</h3>
-                  <div>
-                    <p set:html={s.body} />
-                    {calls[s.name].length > 0 && <p class="calls"><span>{t.uses}</span>{calls[s.name].map((c) => <a href={`#${c}`}>{c}</a>)}</p>}
-                  </div>
+                  <h3 class={`hub at-${f.name}`} data-node><a class="tile" href={`#${f.name}`} data-name={f.name}>{f.name}</a></h3>
+                  <p class={`about at-${f.name}`} set:html={step[f.name]} />
+                  {f.groups.map((g) => (
+                    <div class={`uses g-${g.id}`}>
+                      <p>{t.uses[g.id as keyof typeof t.uses]}</p>
+                      {g.skills.map((s) => <a class="tile" href={`#${s}`} data-name={s} data-by={g.by.join(" ")}>{s}</a>)}
+                    </div>
+                  ))}
+                  <p class={`gate gate-${i}`} data-node><span>{t.gates[i]}</span></p>
                 </li>
               ))}
             </ol>
