@@ -166,6 +166,7 @@ mkdir -p ~/.agents/skills && cp -R mstack/skills/* ~/.agents/skills/   # 共享�
 - **`spec`** 按需调用 `grill`、`define`、`demo`、`unslop`，读取 `map` 维护的功能地图，定稿后接 `build`。
 - **`build`** 开发时按需调用 `design`、`tdd`、`debug`，改公共接口或数据格式时用 `impact`，依次交 `review` 和 `verify`，交付时询问是否调用 `map` 更新功能地图。要发版时提示你输入 `/mstack:ship`。
 - **`verify`** 验网页时用 `browse` 操作真实浏览器。
+- **`show`** 画完后用 `unslop` 改一遍图里和页面上的文字。
 - **`retro`** 发现能自动检查的规则，经你同意后交给 `guard`。
 
 某个被提到的技能没装时，主技能会直接按那一步的目标自己完成，不会报错卡住。

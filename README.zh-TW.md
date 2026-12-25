@@ -166,6 +166,7 @@ mkdir -p ~/.agents/skills && cp -R mstack/skills/* ~/.agents/skills/   # 共用�
 - **`spec`** 依需要呼叫 `grill`、`define`、`demo`、`unslop`，讀取 `map` 維護的功能地圖，定稿後接 `build`。
 - **`build`** 實作時按需呼叫 `design`、`tdd`、`debug`，改動共用介面或資料格式時加跑 `impact`，依序交給 `review` 與 `verify`，交付時詢問是否呼叫 `map` 更新功能地圖。要發版時提示你輸入 `/mstack:ship`。
 - **`verify`** 驗網頁時用 `browse` 操作真實瀏覽器。
+- **`show`** 畫完後用 `unslop` 改一遍圖裡和頁面上的文字。
 - **`retro`** 發現能自動檢查的規則，經你同意後交給 `guard`。
 
 被提到的技能沒安裝時，主技能會直接依那一步的目標自行完成，不會報錯卡住。

@@ -166,6 +166,7 @@ See the [workflow diagram](#get-started) above for the full picture.
 - **`spec`** calls `grill`, `define`, `demo`, `unslop`, and references the feature map maintained by `map`, then hands off to `build`.
 - **`build`** calls `design`, `tdd`, and `debug` as needed, checks shared changes with `impact`, finishes with `review` and `verify`, and asks whether to update the feature map via `map`. When you want to release, it prompts you to type `/mstack:ship`.
 - **`verify`** uses `browse` to check web pages in a real browser.
+- **`show`** runs the text in its diagrams and pages through `unslop` before delivery.
 - **`retro`** passes rules that can be checked automatically to `guard`, once you agree.
 
 If a referenced skill is not installed, the calling skill carries out that step directly instead of failing.
