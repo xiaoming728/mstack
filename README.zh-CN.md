@@ -269,8 +269,8 @@ claude plugin validate .
 | ship | mattpocock/skills `pr`，[tstack](https://github.com/t3dotgg/tstack) `full-stop`、`file-pr` |
 | arena | pstack `arena` |
 | swarm | pstack `swarm` |
-| guard | pstack `correct` |
-| retro | mattpocock/skills `retro`，pstack `reflect`、`no-prose` |
+| guard | pstack `correct`，[Harness²](https://github.com/google-research/harness2) |
+| retro | mattpocock/skills `retro`，pstack `reflect`、`no-prose`，[Harness²](https://github.com/google-research/harness2) |
 | browse | browser-harness 自带的技能，[cursor-team-kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) `control-ui` |
 
 `pstack` 位于 [cursor/plugins](https://github.com/cursor/plugins)。除注明外，参考项目均为 MIT 许可证。

@@ -271,8 +271,8 @@ Every skill in mstack was written from scratch after studying the originals and 
 | ship | mattpocock/skills `pr`, [tstack](https://github.com/t3dotgg/tstack) `full-stop`, `file-pr` |
 | arena | pstack `arena` |
 | swarm | pstack `swarm` |
-| guard | pstack `correct` |
-| retro | mattpocock/skills `retro`, pstack `reflect`, `no-prose` |
+| guard | pstack `correct`, [Harness²](https://github.com/google-research/harness2) |
+| retro | mattpocock/skills `retro`, pstack `reflect`, `no-prose`, [Harness²](https://github.com/google-research/harness2) |
 | browse | The skill bundled with browser-harness, [cursor-team-kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) `control-ui` |
 
 `pstack` lives in [cursor/plugins](https://github.com/cursor/plugins). Referenced upstream projects are MIT-licensed unless noted otherwise.
