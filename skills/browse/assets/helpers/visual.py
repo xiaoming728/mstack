@@ -1,8 +1,5 @@
 """给 browser-harness 加上光边和 AI 鼠标。只在看得见的窗口里显示，画不出来就跳过，不影响真正的操作。
 
-python bh_visual.py --install   装上（重复运行没有副作用）
-python bh_visual.py --remove    卸掉
-
 环境变量 BH_VISUAL=0 关闭，BH_VISUAL=1 在无界面浏览器里也显示。
 颜色在“AI 标签分组”插件里选；没装插件时，改 agent-workspace 目录下 visual.json 里的 color。"""
 import functools
@@ -16,7 +13,6 @@ from pathlib import Path
 DEFAULT_COLOR = "#D97757"
 EXTENSION = "AI 标签分组"
 TIMEOUT = 2  # 网页卡住时最多等这么久，之后本次脚本不再画
-BEGIN, END = "# >>> mstack 光边和鼠标 >>>", "# <<< mstack 光边和鼠标 <<<"
 
 
 def build(h):
@@ -228,44 +224,3 @@ def build(h):
         return release()
 
     return {f.__name__: f for f in (say, cdp, click_at_xy, fill_input, upload_file, press_key, type_text, scroll, wait_for_load, switch_tab, mark_tab, release_tabs)}
-
-
-def workspace():
-    raw = os.environ.get("BH_AGENT_WORKSPACE")
-    return Path(raw).expanduser() if raw else Path.home() / ".config/browser-harness/agent-workspace"
-
-
-def install(remove=False):
-    target = workspace() / "agent_helpers.py"
-    old = target.read_text(encoding="utf-8") if target.exists() else ""
-    rest = re.sub(rf"\n*{re.escape(BEGIN)}.*?{re.escape(END)}\n?", "\n", old, flags=re.S).strip("\n")
-    block = "" if remove else f'''{BEGIN}
-# 由 bh_visual.py --install 写入，用 --remove 去掉。技能目录挪走后这段自动失效。
-def _mstack_visual(path={str(Path(__file__).absolute())!r}):
-    import importlib.util, os, sys
-    from browser_harness import helpers
-    if not os.path.exists(path):
-        return {{}}
-    try:
-        spec = importlib.util.spec_from_file_location("bh_visual", path)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module.build(helpers)
-    except Exception as e:
-        print(f"[光边] 没有加载：{{e}}", file=sys.stderr)
-        return {{}}
-globals().update(_mstack_visual())
-{END}'''
-    new = "\n\n\n".join(p for p in (rest, block) if p)
-    if new:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(new + "\n", encoding="utf-8")
-    elif target.exists():
-        target.unlink()
-    print(f"{'已去掉' if remove else '已装上'}：{target}")
-
-
-if __name__ == "__main__":
-    if sys.argv[1:] not in (["--install"], ["--remove"]):
-        sys.exit(__doc__)
-    install(remove=sys.argv[1] == "--remove")
