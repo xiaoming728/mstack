@@ -156,7 +156,7 @@ Most coding-agent failures fall into three buckets:
 | [swarm](skills/swarm/SKILL.md) | Type `/mstack:swarm` plus the task | Splits work into non-overlapping slices, runs them at once, then checks coverage, removes duplicates, and reports with evidence. |
 | [guard](skills/guard/SKILL.md) | "you made that mistake again" / "add a guardrail" | Turns a repeated mistake into an automatic check, and proves on the real mistake that the check catches it. |
 | [retro](skills/retro/SKILL.md) | Type `/mstack:retro`, optionally with "trim my CLAUDE.md" | Records lessons where they belong and removes useless or duplicate rules. Lists changes first and edits only after you agree. |
-| [browse](skills/browse/SKILL.md) | "look at the page I have open" / "click through this site" | Drives real Chrome and confirms every step. Can show a glow, a cursor that says what each step does, and a frame around the element. For your own app, it uses the project's existing test tools first and fills the gaps. Requires [browser-harness](https://github.com/browser-use/browser-harness). |
+| [browse](skills/browse/SKILL.md) | "look at the page I have open" / "click through this site" | Drives real Chrome and confirms every step. Can show a glow, a cursor with the AI's own note on each step, and a frame around the element. For your own app, it uses the project's existing test tools first and fills the gaps. Requires [browser-harness](https://github.com/browser-use/browser-harness). |
 
 ### How Skills Compose
 

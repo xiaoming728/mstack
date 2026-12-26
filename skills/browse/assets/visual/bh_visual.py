@@ -24,7 +24,7 @@ def build(h):
     raw = h.cdp
     source = Path(__file__).with_name("overlay.js").read_text(encoding="utf-8")
     config = Path(h.AGENT_WORKSPACE) / "visual.json"
-    state = {"on": None, "color": None, "field": False}
+    state = {"on": None, "color": None, "field": False, "say": None}
 
     def enabled():
         if state["on"] is None:
@@ -96,12 +96,13 @@ def build(h):
 
     @quiet
     def act(x, y, kind, selector=None):
-        args = ", ".join(json.dumps(a) for a in (float(x), float(y), color(), kind, selector))
+        args = ", ".join(json.dumps(a) for a in (float(x), float(y), color(), kind, selector, state["say"]))
         time.sleep((call(f"act({args})") or 0) / 1000)
 
     @quiet
     def note(step):
-        call(f"note({json.dumps(step)}, {json.dumps(color())})")
+        words = state["say"] or step  # AI 写了说明就用它的
+        call(f"note({json.dumps(words)}, {json.dumps(color())}, {json.dumps(bool(state['say']))})")
 
     @quiet
     def settle():
@@ -154,6 +155,13 @@ def build(h):
             state["field"] = False
             if at:
                 settle()
+
+    def say(text):
+        """由 AI 写下一步要做什么，显示在鼠标旁边，直到写下一句。传空字符串恢复自动说明。"""
+        text = " ".join(str(text).split())
+        state["say"] = (text if len(text) <= 30 else text[:29] + "…") or None
+        if state["say"]:
+            note(text)
 
     @functools.wraps(raw)
     def cdp(method, *args, **kwargs):
@@ -219,7 +227,7 @@ def build(h):
         finish_all()
         return release()
 
-    return {f.__name__: f for f in (cdp, click_at_xy, fill_input, upload_file, press_key, type_text, scroll, wait_for_load, switch_tab, mark_tab, release_tabs)}
+    return {f.__name__: f for f in (say, cdp, click_at_xy, fill_input, upload_file, press_key, type_text, scroll, wait_for_load, switch_tab, mark_tab, release_tabs)}
 
 
 def workspace():

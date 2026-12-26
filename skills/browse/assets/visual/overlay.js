@@ -63,14 +63,14 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let pos = null, timer = 0;
   const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
-  const clear = () => { clearTimeout(timer); clearTimeout(rest); unframe(); all.classList.remove("on", "done"); host.remove(); pos = null; cur.classList.remove("at"); };
+  const clear = () => { clearTimeout(timer); clearTimeout(rest); unframe(); told = ""; all.classList.remove("on", "done"); host.remove(); pos = null; cur.classList.remove("at"); };
 
   function show(color) {
     if (!document.documentElement || location.href === "about:blank") return false;
     const [r, g, b] = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
     all.style.setProperty("--c", color);
     all.style.setProperty("--t", (r * 299 + g * 587 + b * 114) / 1000 > 175 ? "#141413" : "#fff");
-    say();
+    if (!told) say();
     if (!host.isConnected) document.documentElement.append(host);
     try {
       // 网页的对话框会盖住光边，这时重新置顶
@@ -90,12 +90,13 @@
   }
 
   const task = () => document.title.match(/^🐴([^\s📌✋]+)/u)?.[1] || "AI";
-  let rest = 0;
-  function say(step) {
+  let rest = 0, told = ""; // told 是 AI 自己写的说明，一直留到它换下一句
+  function say(step, byAI) {
     clearTimeout(rest);
+    told = byAI ? step : "";
     tag.textContent = step ? `${task()} · ${step}` : task();
     // 这一步早就做完了还写着它，会让人以为 AI 卡在这里
-    if (step) rest = setTimeout(say, 4000);
+    if (step && !byAI) rest = setTimeout(say, 4000);
   }
 
   const ACTIVE = "a,button,input,select,textarea,label,summary,[contenteditable],[role=button],[role=link],[role=tab],[role=menuitem],[role=option],[role=checkbox],[role=radio],[role=switch],[role=combobox],[role=textbox]";
@@ -149,11 +150,11 @@
 
   const VERB = { click: "点击", fill: "填写", upload: "上传文件", scroll: "滚动页面" };
   // 返回操作前要等多少毫秒；没人看得见时返回 0，不拖慢操作
-  function act(x, y, color, kind, selector) {
+  function act(x, y, color, kind, selector, words) {
     if (!show(color)) return 0;
     const target = kind === "scroll" ? null : selector ? document.querySelector(selector) : at(x, y);
     const name = named(target);
-    say(VERB[kind] + (name && `「${name}」`));
+    say(words || VERB[kind] + (name && `「${name}」`), !!words);
     outline(target);
     const held = frame;
     const from = pos ?? { x: Math.min(x + 130, innerWidth - 20), y: Math.min(y + 100, innerHeight - 20) };
@@ -181,8 +182,8 @@
     return ms + 80;
   }
 
-  function note(step, color) {
-    if (show(color)) say(step);
+  function note(step, color, byAI) {
+    if (show(color)) say(step, byAI);
   }
 
   // 返回要等多少毫秒，用户才来得及看到变绿
@@ -190,7 +191,7 @@
     if (!host.isConnected || !all.classList.contains("on")) return 0;
     all.classList.add("done");
     unframe();
-    clearTimeout(rest);
+    say();
     tag.textContent = "已完成";
     later(() => { all.classList.remove("on"); later(clear, 300); }, 1300);
     return document.hidden ? 0 : 1200;

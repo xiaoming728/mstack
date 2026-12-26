@@ -52,7 +52,7 @@ os.environ.pop("BH_VISUAL", None)
 # 正常：先画再点，返回值不变
 h, log = harness()
 assert bh_visual.build(h)["click_at_xy"](3, 4) == "click_at_xy"
-assert log == ["draw", 'act(3.0, 4.0, "#D97757", "click", null)', "click_at_xy"], log
+assert log == ["draw", 'act(3.0, 4.0, "#D97757", "click", null, null)', "click_at_xy"], log
 
 # 填写：先框住、再填、最后收框；填写出错也要收框。逐字按键不逐个提示，单独按功能键才提示
 for fails in (False, True):
@@ -70,13 +70,29 @@ for fails in (False, True):
     except RuntimeError:
         assert fails
     steps = [x for x in log if x != "draw"]
-    assert steps == ['spot("#q")', 'act(5.0, 6.0, "#D97757", "fill", "#q")', "press_key", ("fill", "#q", "密码123", 2), "settle()"], steps
+    assert steps == ['spot("#q")', 'act(5.0, 6.0, "#D97757", "fill", "#q", null)', "press_key", ("fill", "#q", "密码123", 2), "settle()"], steps
     del log[:]
     made["press_key"]("Enter"), made["press_key"]("a")
-    assert [x for x in log if x != "draw"] == ['note("\\u6309\\u4e0b Enter", "#D97757")', "press_key", "press_key"], log
+    assert [x for x in log if x != "draw"] == ['note("\\u6309\\u4e0b Enter", "#D97757", false)', "press_key", "press_key"], log
 h, log = harness()
 assert bh_visual.build(h)["upload_file"](42, "a.png") == "upload_file"  # 目标可以是节点编号
 assert log[-1] == "upload_file" and log[-2].startswith("note("), log
+
+# AI 写的说明优先，换行压成空格、过长截断；写空的恢复自动说明；画不出来也不报错
+q = json.dumps
+h, log = harness()
+made = bh_visual.build(h)
+made["say"]("查这笔单\n发货没有"), made["click_at_xy"](1, 1), made["press_key"]("Enter")
+words = q("查这笔单 发货没有")
+assert [x for x in log if x != "draw"] == [
+    f'note({words}, "#D97757", true)', f'act(1.0, 1.0, "#D97757", "click", null, {words})', "click_at_xy",
+    f'note({words}, "#D97757", true)', "press_key"], log
+made["say"]("长" * 31)
+assert log[-1] == "note(" + q("长" * 29 + "…") + ', "#D97757", true)', log[-1]
+made["say"](""), made["click_at_xy"](1, 1)
+assert log[-2].endswith('"click", null, null)'), log
+h, log = harness(fail=RuntimeError("换页中"))
+bh_visual.build(h)["say"]("随便")
 
 # 画不出来也照样点；换页瞬间的错误只跳过一次，超时才整轮停用
 for error, draws in ((RuntimeError("换页中"), 2), (TimeoutError("卡住"), 1)):
