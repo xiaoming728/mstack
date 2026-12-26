@@ -156,7 +156,7 @@ Most coding-agent failures fall into three buckets:
 | [swarm](skills/swarm/SKILL.md) | Type `/mstack:swarm` plus the task | Splits work into non-overlapping slices, runs them at once, then checks coverage, removes duplicates, and reports with evidence. |
 | [guard](skills/guard/SKILL.md) | "you made that mistake again" / "add a guardrail" | Turns a repeated mistake into an automatic check, and proves on the real mistake that the check catches it. |
 | [retro](skills/retro/SKILL.md) | Type `/mstack:retro`, optionally with "trim my CLAUDE.md" | Records lessons where they belong and removes useless or duplicate rules. Lists changes first and edits only after you agree. |
-| [browse](skills/browse/SKILL.md) | "look at the page I have open" / "click through this site" | Drives real Chrome and confirms every step. Can show a glow, a cursor with the AI's own note on each step, and a frame around the element. Remembers each site and replays saved flows. For your own app, it uses the project's existing test tools first and fills the gaps. Requires [browser-harness](https://github.com/browser-use/browser-harness). |
+| [browse](skills/browse/SKILL.md) | "look at the page I have open" / "click through this site" | Controls Chrome and checks each step. Highlights the target and shows the AI's next action beside the cursor. Remembers site notes and runs saved flows. For your own app, it runs existing tests first and checks what they miss. Includes the local browser controller. Requires Chrome and [uv](https://docs.astral.sh/uv/getting-started/installation/). |
 
 ### How Skills Compose
 
@@ -165,7 +165,7 @@ See the [workflow diagram](#get-started) above for the full picture.
 - **`think`** calls `reframe`, `research`, `grill`, `define`, and `demo` based on what is missing, then hands off to `spec`.
 - **`spec`** calls `grill`, `define`, `demo`, `unslop`, and references the feature map maintained by `map`, then hands off to `build`.
 - **`build`** calls `design`, `tdd`, and `debug` as needed, checks shared changes with `impact`, finishes with `review` and `verify`, and asks whether to update the feature map via `map`. When you want to release, it prompts you to type `/mstack:ship`.
-- **`verify`** uses `browse` to check web pages in a real browser.
+- **`verify`** uses `browse` for web checks. For local pages, `demo`, `show`, `debug`, and `map` also use its isolated Chrome mode.
 - **`show`** runs the text in its diagrams and pages through `unslop` before delivery.
 - **`retro`** passes rules that can be checked automatically to `guard`, once you agree.
 
@@ -209,7 +209,8 @@ Keep personal preferences (your model lineup, default branches, deployment guard
 ## Requirements
 
 - **Python 3.9+** for the bundled validation scripts in `spec` and `unslop`.
-- **Node.js 22+** (zero external dependencies) for local repository validation (`npm run verify`).
+- **Chrome and [uv](https://docs.astral.sh/uv/getting-started/installation/)** for `browse`. uv sets up Python 3.11+ and the dependencies pinned in `browse.py.lock`. The first run may need internet access. No global browser command or separate helper installation is needed.
+- **Node.js 22+** for repository checks. `npm run verify` also uses Python and uv for regression tests.
 
 ## Repository Layout
 
@@ -247,9 +248,9 @@ To add a new skill, create `skills/<name>/SKILL.md` with valid `name` (matching 
 
 ## Credits & References
 
-Every skill in mstack was written from scratch after studying the originals and adapting them to a single workflow:
+The skills draw on the projects below. `browse` also ships a local browser controller adapted from Browser Use's [browser-harness 0.1.16](https://github.com/browser-use/browser-harness/tree/7080b112d508459236a4124d874637f980b44ba3/src/browser_harness). The source notes (`UPSTREAM.md`) and original MIT license (`LICENSE`) are in `skills/browse/scripts/browser_harness/`.
 
-| Skill | Inspired by |
+| Skill | Sources and inspiration |
 | --- | --- |
 | think | [Waza](https://github.com/tw93/Waza) `think`, [superpowers](https://github.com/obra/superpowers) `brainstorming` |
 | grill | [mattpocock/skills](https://github.com/mattpocock/skills) `grilling`, `to-questionnaire`, pstack `in-your-own-words` |
@@ -273,7 +274,7 @@ Every skill in mstack was written from scratch after studying the originals and 
 | swarm | pstack `swarm` |
 | guard | pstack `correct`, [Harness²](https://github.com/google-research/harness2) |
 | retro | mattpocock/skills `retro`, pstack `reflect`, `no-prose`, [Harness²](https://github.com/google-research/harness2) |
-| browse | The skill bundled with browser-harness, [cursor-team-kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) `control-ui` |
+| browse | Local controller and skill from browser-harness, [cursor-team-kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) `control-ui` |
 
 `pstack` lives in [cursor/plugins](https://github.com/cursor/plugins). Referenced upstream projects are MIT-licensed unless noted otherwise.
 

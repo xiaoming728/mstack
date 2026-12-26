@@ -1,4 +1,4 @@
-"""把 browser-harness 官方仓库（MIT 许可）里的站点笔记同步到本机，只取 .md，不取脚本。
+"""仅在主动同步时读取 browser-harness 社区笔记（MIT 许可）。只取 .md，不取脚本。
 
 单独放在 agent-workspace/domain-skills-official/，每次同步整个替换，不碰自己的 domain-skills/。"""
 import collections
@@ -6,9 +6,12 @@ import io
 import json
 import re
 import shutil
+import tempfile
 import urllib.request
 import zipfile
 from pathlib import Path
+
+from . import paths
 
 SOURCE = "https://codeload.github.com/browser-use/browser-harness/zip/refs/heads/main"
 FOLDER = "domain-skills-official"
@@ -32,9 +35,7 @@ def about(text):
     return sorted({h for h in hosts if owner(h) == top})
 
 
-def unpack(data, workspace):
-    target, fresh = Path(workspace) / FOLDER, Path(workspace) / f"{FOLDER}.new"
-    shutil.rmtree(fresh, ignore_errors=True)
+def _extract(data, fresh):
     index = {}
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         for name in z.namelist():
@@ -47,12 +48,29 @@ def unpack(data, workspace):
             title = next((line.lstrip("# ").strip() for line in text.splitlines() if line.startswith("#")), path.stem)
             index[m[1]] = {"title": title[:100], "hosts": about(text)}
     if not index:
-        shutil.rmtree(fresh, ignore_errors=True)
         raise RuntimeError("下载的内容里没有站点笔记，原来的没有动")
     (fresh / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
-    shutil.rmtree(target, ignore_errors=True)
-    fresh.rename(target)
     return len(index)
+
+
+def unpack(data, workspace):
+    target = Path(workspace) / FOLDER
+    with tempfile.TemporaryDirectory(dir=workspace, prefix=f".{FOLDER}-") as temp:
+        fresh = Path(temp) / "notes"
+        count = _extract(data, fresh)
+        # 先建好完整索引。旧目录留在临时目录之外，替换失败时仍能恢复。
+        previous = Path(temp + ".previous")
+        if target.exists():
+            paths.replace(target, previous)
+        try:
+            paths.replace(fresh, target)
+        except OSError:
+            if previous.exists():
+                paths.replace(previous, target)
+            raise
+        if previous.exists():
+            shutil.rmtree(previous)
+        return count
 
 
 def sync(workspace):

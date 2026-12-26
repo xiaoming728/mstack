@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AI 标签分组",
   "version": "1.1.0",
-  "description": "把 browser-harness 打开的标签按任务收进标签组，并设置 AI 光边的颜色。不读网页内容，不联网",
+  "description": "把 mstack browse 打开的标签按任务收进标签组，并设置 AI 光边的颜色。不读网页内容，不联网",
   "minimum_chrome_version": "102",
   "permissions": ["tabs", "tabGroups", "storage"],
   "action": { "default_title": "AI 光边颜色", "default_popup": "popup.html" },
