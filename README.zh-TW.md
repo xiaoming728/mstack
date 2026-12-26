@@ -156,7 +156,7 @@ mkdir -p ~/.agents/skills && cp -R mstack/skills/* ~/.agents/skills/   # 共用�
 | [swarm](skills/swarm/SKILL.md) | 輸入 `/mstack:swarm` 加任務 | 把工作拆成互不重疊的幾路同時做，最後核對有沒有漏、去掉重複，彙整成一份帶證據的報告。 |
 | [guard](skills/guard/SKILL.md) | 「上次說過又犯了」 / 「加一道防線」 | 把反覆犯的錯做成自動檢查，寫錯就報錯，並用真實錯例證明攔得住。 |
 | [retro](skills/retro/SKILL.md) | 輸入 `/mstack:retro`，可加「幫 CLAUDE.md 瘦身」 | 把踩過的坑記到對的地方，清掉沒用和重複的規則。先列給你看，同意後再改。 |
-| [browse](skills/browse/SKILL.md) | 「看我瀏覽器裡開著的頁面」 / 「打開網頁點一下」 | 操作真實的 Chrome，每步核實。可以顯示光邊和滑鼠，框出要操作的元素，旁邊是 AI 寫的每一步說明。記得每個網站怎麼操作，做熟的流程直接重跑。測自己開發的頁面時，先用專案自帶的測試工具，測不到的再補。需要先裝 [browser-harness](https://github.com/browser-use/browser-harness)。 |
+| [browse](skills/browse/SKILL.md) | 「看我瀏覽器裡開著的頁面」 / 「打開網頁點一下」 | 操作 Chrome，逐步確認結果。用光框標出目標，滑鼠旁顯示 AI 下一步要做什麼。能讀取網站筆記、執行已儲存的流程。測自己的網頁時，先跑專案現有的測試，再補測遺漏的部分。內建本機控制核心，需要 Chrome 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)。 |
 
 ### 呼叫關係
 
@@ -165,7 +165,7 @@ mkdir -p ~/.agents/skills && cp -R mstack/skills/* ~/.agents/skills/   # 共用�
 - **`think`** 依缺口呼叫 `reframe`、`research`、`grill`、`define`、`demo`，拍板後接 `spec`。
 - **`spec`** 依需要呼叫 `grill`、`define`、`demo`、`unslop`，讀取 `map` 維護的功能地圖，定稿後接 `build`。
 - **`build`** 實作時按需呼叫 `design`、`tdd`、`debug`，改動共用介面或資料格式時加跑 `impact`，依序交給 `review` 與 `verify`，交付時詢問是否呼叫 `map` 更新功能地圖。要發版時提示你輸入 `/mstack:ship`。
-- **`verify`** 驗網頁時用 `browse` 操作真實瀏覽器。
+- **`verify`** 用 `browse` 驗收網頁。`demo`、`show`、`debug` 和 `map` 需要操作本機頁面時也用它的隔離模式。
 - **`show`** 畫完後用 `unslop` 改一遍圖裡和頁面上的文字。
 - **`retro`** 發現能自動檢查的規則，經你同意後交給 `guard`。
 
@@ -209,7 +209,8 @@ your-project/
 ## 環境需求
 
 - **Python 3.9+** 用於執行 `spec` 與 `unslop` 內附的檢查腳本。
-- **Node.js 22+**（零外部相依）用於本機結構與測試驗證（`npm run verify`）。
+- 使用 `browse` 需要 **Chrome 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)**。uv 會自動準備 Python 3.11+ 和 `browse.py.lock` 鎖定的相依套件，首次執行可能需要連網。無須另裝全域瀏覽器指令或助手。
+- **Node.js 22+** 用於檢查儲存庫。`npm run verify` 還會用 Python 和 uv 執行回歸測試。
 
 ## 本機驗證
 
@@ -225,7 +226,9 @@ npm test           # 只執行回歸測試
 
 ## 參考來源
 
-所有技能皆在研讀上游原文後依同一套工作流重新撰寫，詳見英文版 [README.md](README.md#credits--references) 與簡體中文版 [README.zh-CN.md](README.zh-CN.md#参考来源)。
+`browse` 內建的本機瀏覽器控制核心改自 Browser Use 的 [browser-harness 0.1.16](https://github.com/browser-use/browser-harness/tree/7080b112d508459236a4124d874637f980b44ba3/src/browser_harness)。`skills/browse/scripts/browser_harness/` 下保留了來源與修改說明（`UPSTREAM.md`）及原始 MIT 授權條款（`LICENSE`）。
+
+各技能的來源與參考專案詳見英文版 [README.md](README.md#credits--references) 與簡體中文版 [README.zh-CN.md](README.zh-CN.md#参考来源)。
 
 ## 友情連結
 

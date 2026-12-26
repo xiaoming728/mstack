@@ -1,4 +1,4 @@
-// browser-harness 会在自己控制的标签标题前加 "🐴任务名 "，这里只认这个前缀。
+// mstack browse 在受控标签标题前加 "🐴任务名 "，任务名后可能带 📌 或 ✋。
 const MARK = /^🐴([^\s📌✋]*)[📌✋]?\s/u;
 const seenKey = tabId => `seen${tabId}`;
 const markSeen = tabId => chrome.storage.session.set({ [seenKey(tabId)]: true });
@@ -35,5 +35,5 @@ const keepExisting = async () => {
 chrome.runtime.onInstalled.addListener(keepExisting);
 chrome.runtime.onStartup.addListener(keepExisting);
 
-// browser-harness 只在后台脚本醒着时读得到颜色，换颜色时要叫醒它
+// mstack browse 只在后台脚本醒着时读得到颜色，换颜色时要叫醒它
 chrome.storage.local.onChanged.addListener(() => {});

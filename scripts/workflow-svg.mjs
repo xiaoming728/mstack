@@ -4,7 +4,7 @@ import { writeFileSync } from "node:fs";
 
 // 每个技能：[什么时候用、做什么, 平时怎么说]。CMD 里的只能输入命令启动。
 const CMD = new Set(["ship", "arena", "swarm", "retro"]);
-const CALLS = { debug: "tdd", verify: "browse", retro: "guard" };
+const CALLS = { debug: "tdd", demo: "browse", show: "browse", verify: "browse", retro: "guard" };
 const STEPS = ["think", "spec", "build", "ship"];
 const T = {
   "zh-CN": {

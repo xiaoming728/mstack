@@ -1,0 +1,759 @@
+"""Local browser actions for browse. Personal helpers load only for a script."""
+import base64
+import gzip
+import io
+import json
+import math
+import os
+import sys
+import time
+import tokenize
+import urllib.request
+from pathlib import Path
+
+from . import _ipc as ipc
+from . import paths
+from . import memory as _memory
+from .visual import Overlay as _Overlay
+
+
+CORE_DIR = Path(__file__).resolve().parent
+AGENT_WORKSPACE = paths.workspace_dir()
+
+
+NAME = os.environ["BU_NAME"]
+SOCK = ipc.sock_addr(NAME)
+OWNER = ipc.owner()  # each owner drives only its own tabs
+INTERNAL = ("chrome://", "chrome-untrusted://", "devtools://", "chrome-extension://", "about:")
+IPC_CONNECT_TIMEOUT_SECONDS = 5.0
+DEFAULT_IPC_RESPONSE_TIMEOUT_SECONDS = 5.0
+
+
+def _env_seconds(name, default):
+    try:
+        value = float(os.environ.get(name, ""))
+    except ValueError:
+        return default
+    return value if 0 < value < math.inf else default
+
+
+# Page navigation waits for commit and evaluation waits for JavaScript.
+# BH_IPC_TIMEOUT changes just these budgets, not the ordinary request timeout.
+SLOW_IPC_RESPONSE_TIMEOUT_SECONDS = _env_seconds("BH_IPC_TIMEOUT", 30.0)
+SLOW_CDP_METHODS = {"Page.navigate", "Page.reload", "Runtime.evaluate", "Runtime.callFunctionOn"}
+SCREENSHOT_IPC_RESPONSE_TIMEOUT_SECONDS = max(60.0, SLOW_IPC_RESPONSE_TIMEOUT_SECONDS)
+
+
+class _IPCResponseTimeout(TimeoutError):
+    pass
+
+
+def _send(req, response_timeout=DEFAULT_IPC_RESPONSE_TIMEOUT_SECONDS):
+    _refuse_for_shared_owner(req.get("meta") or req.get("method"))
+    # Include the time to transfer large requests.
+    if (mib := len(json.dumps(req)) >> 20):
+        response_timeout += mib
+    c, token = ipc.connect(NAME, timeout=IPC_CONNECT_TIMEOUT_SECONDS)
+    try:
+        c.settimeout(response_timeout)
+        try:
+            r = ipc.request(c, token, {**req, "owner": OWNER})
+        except TimeoutError as e:
+            # Carry the detail on the exception itself. Raising the bare class
+            # left str(exc) empty, so every caller that reported the error had
+            # to rebuild the context by hand or print nothing useful.
+            label = req.get("method") or req.get("meta") or "request"
+            raise _IPCResponseTimeout(
+                f"{label} timed out after {response_timeout:g}s waiting for the daemon"
+            ) from e
+    finally:
+        c.close()
+    if "error" in r:
+        raise RuntimeError(r["error"])
+    return r
+
+
+def cdp(method, session_id=None, _response_timeout=None, **params):
+    """Raw CDP. cdp('Page.navigate', url='...'), cdp('DOM.getDocument', depth=-1)."""
+    request = {"method": method, "params": params, "session_id": session_id}
+    if method == "Page.captureScreenshot":
+        if os.environ.get("BH_HEADLESS") == "1":
+            activate_tab(current_tab())
+        timeout = SCREENSHOT_IPC_RESPONSE_TIMEOUT_SECONDS if _response_timeout is None else _response_timeout
+        hidden = _visual.shot(True, session_id)
+        try:
+            return _send(request, response_timeout=timeout).get("result", {})
+        finally:
+            if hidden:
+                _visual.shot(False, session_id)
+    if _response_timeout is None:
+        _response_timeout = SLOW_IPC_RESPONSE_TIMEOUT_SECONDS if method in SLOW_CDP_METHODS else DEFAULT_IPC_RESPONSE_TIMEOUT_SECONDS
+    return _send(request, response_timeout=_response_timeout).get("result", {})
+
+
+_visual = _Overlay(cdp, _send, AGENT_WORKSPACE)
+_notes = _memory.SiteMemory(AGENT_WORKSPACE)
+
+
+def say(text):
+    """显示下一步的说明，传空字符串恢复自动说明。"""
+    text = " ".join(str(text).split())
+    _visual.words = (text if len(text) <= 30 else text[:29] + "…") or None
+    if _visual.words:
+        _visual.note(text)
+
+
+def drain_events():
+    return _send({"meta": "drain_events"})["events"]
+
+
+def _shares_parents_owner():
+    """A sub-agent inherits its parent's session id, so without BH_OWNER it is its parent's owner."""
+    return not os.environ.get("BH_OWNER", "").strip() and os.environ.get("CLAUDE_CODE_CHILD_SESSION") == "1"
+
+
+def _refuse_for_shared_owner(what):
+    if _shares_parents_owner():
+        raise RuntimeError(f"owner-shared: {what} refused, because a sub-agent without BH_OWNER would act on its "
+                           "parent's tabs. Nothing was sent. Set BH_OWNER=<name> for this agent and retry.")
+
+
+def _js_snippet(expression, limit=160):
+    snippet = expression.strip().replace("\n", "\\n")
+    return snippet[:limit - 3] + "..." if len(snippet) > limit else snippet
+
+
+def _js_exception_description(result, details):
+    desc = result.get("description")
+    exc = details.get("exception") if details else None
+    if not desc and isinstance(exc, dict):
+        desc = exc.get("description")
+        if desc is None and "value" in exc:
+            desc = str(exc["value"])
+        if desc is None:
+            desc = exc.get("className")
+    if not desc and details:
+        desc = details.get("text")
+    return desc or "JavaScript evaluation failed"
+
+
+def _decode_unserializable_js_value(value):
+    if value == "NaN":
+        return math.nan
+    if value == "Infinity":
+        return math.inf
+    if value == "-Infinity":
+        return -math.inf
+    if value == "-0":
+        return -0.0
+    if value.endswith("n"):
+        return int(value[:-1])
+    return value
+
+
+class _IllegalReturn(RuntimeError):
+    """Chrome rejected the source before running any JavaScript."""
+
+
+def _runtime_value(response, expression):
+    result = response.get("result", {})
+    details = response.get("exceptionDetails")
+    if details or result.get("subtype") == "error":
+        desc = _js_exception_description(result, details)
+        details = details or {}
+        if details and desc == "SyntaxError: Illegal return statement" and not details.get("stackTrace", {}).get("callFrames"):
+            raise _IllegalReturn(desc)
+        line = details.get("lineNumber")
+        col = details.get("columnNumber")
+        loc = f" at line {line}, column {col}" if line is not None and col is not None else ""
+        raise RuntimeError(f"JavaScript evaluation failed{loc}: {desc}; expression: {_js_snippet(expression)}")
+    if "value" in result:
+        return result["value"]
+    if "unserializableValue" in result:
+        return _decode_unserializable_js_value(result["unserializableValue"])
+    return None
+
+
+def _runtime_evaluate(expression, session_id=None, await_promise=False):
+    try:
+        r = cdp("Runtime.evaluate", session_id=session_id, expression=expression, returnByValue=True, awaitPromise=await_promise)
+    except TimeoutError as e:
+        raise RuntimeError(f"Runtime.evaluate timed out; expression: {_js_snippet(expression)}") from e
+    return _runtime_value(r, expression)
+
+
+def _wrap_js_function(expression):
+    return f"(function(){{{expression}}})()"
+
+
+# --- navigation / page ---
+def goto_url(url):
+    _notes.remind(url)
+    r = cdp("Page.navigate", url=url)
+    if os.environ.get("BH_DOMAIN_SKILLS") != "1" or not (sites := _memory.sites(_memory.host(url))):
+        return r
+    d = AGENT_WORKSPACE / "domain-skills" / sites[0]
+    return {**r, "domain_skills": sorted(p.name for p in d.rglob("*.md"))[:10]} if d.is_dir() else r
+
+# new_tab(url)/goto_url(url) return once the new document commits, before its
+# first bytes are parsed: it has no <html> element yet. page_info() waits this
+# long for one (a slow server's body), then raises; calling it again retries.
+PAGE_INFO_ROOT_WAIT_S = 5.0
+_PAGE_INFO_JS = "(()=>{const d=document.documentElement;return d&&JSON.stringify({url:location.href,title:document.title,w:innerWidth,h:innerHeight,sx:scrollX,sy:scrollY,pw:d.scrollWidth,ph:d.scrollHeight})})()"
+
+def page_info():
+    """{url, title, w, h, sx, sy, pw, ph} — viewport + scroll + page size.
+
+    If a native dialog (alert/confirm/prompt/beforeunload) is open, returns
+    {dialog: {type, message, ...}} instead — the page's JS thread is frozen
+    until the dialog is handled.
+    Right after new_tab(url)/goto_url(url) it waits for the new document's
+    <html> element (up to PAGE_INFO_ROOT_WAIT_S)."""
+    deadline = time.monotonic() + PAGE_INFO_ROOT_WAIT_S
+    while True:
+        # Each try checks for a dialog first: a page that alert()s as it loads
+        # returns {dialog} instead of waiting on an evaluate the dialog blocks.
+        dialog = _send({"meta": "pending_dialog"}).get("dialog")
+        if dialog:
+            return {"dialog": dialog}
+        raw = _runtime_evaluate(_PAGE_INFO_JS)
+        if raw:
+            return json.loads(raw)
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"page_info(): the page has no <html> element after {PAGE_INFO_ROOT_WAIT_S:g}s (still loading); call page_info() again")
+        time.sleep(0.05)
+
+# --- input ---
+_debug_click_counter = 0
+
+def click_at_xy(x, y, button="left", clicks=1):
+    _visual.act(x, y, "click")
+    if os.environ.get("BH_DEBUG_CLICKS"):
+        global _debug_click_counter
+        try:
+            from PIL import Image, ImageDraw
+            dpr = js("window.devicePixelRatio") or 1
+            path = capture_screenshot(str(ipc._TMP / f"debug_click_{_debug_click_counter}.png"))
+            img = Image.open(path)
+            draw = ImageDraw.Draw(img)
+            px, py = int(x * dpr), int(y * dpr)
+            r = int(15 * dpr)
+            draw.ellipse([px - r, py - r, px + r, py + r], outline="red", width=int(3 * dpr))
+            draw.line([px - r - int(5 * dpr), py, px + r + int(5 * dpr), py], fill="red", width=int(2 * dpr))
+            draw.line([px, py - r - int(5 * dpr), px, py + r + int(5 * dpr)], fill="red", width=int(2 * dpr))
+            img.save(path)
+            print(f"[debug_click] saved {path} (x={x}, y={y}, dpr={dpr})", file=sys.stderr)
+        except Exception as e:
+            print(f"[debug_click] overlay failed: {e}", file=sys.stderr)
+        _debug_click_counter += 1
+    cdp("Input.dispatchMouseEvent", type="mousePressed", x=x, y=y, button=button, clickCount=clicks)
+    cdp("Input.dispatchMouseEvent", type="mouseReleased", x=x, y=y, button=button, clickCount=clicks)
+
+def type_text(text):
+    _visual.note("输入文字")
+    cdp("Input.insertText", text=text)
+
+_SELECT_ALL_MODIFIER = None
+def _select_all_modifier():
+    """Select-all modifier by the browser's OS (not this process's): 4=Meta on macOS, else 2=Ctrl."""
+    global _SELECT_ALL_MODIFIER
+    if _SELECT_ALL_MODIFIER is None:
+        ua = cdp("Browser.getVersion").get("userAgent", "")
+        _SELECT_ALL_MODIFIER = 4 if "Mac OS X" in ua or "Macintosh" in ua else 2
+    return _SELECT_ALL_MODIFIER
+
+def fill_input(selector, text, clear_first=True, timeout=0.0):
+    """Fill a framework-managed input (React controlled, Vue v-model, Ember tracked).
+
+    type_text() uses Input.insertText which bypasses framework event listeners and leaves
+    submit buttons disabled. This helper focuses the element, clears it, types via real
+    key events, then fires synthetic input+change events so the framework sees the update.
+
+    Raises RuntimeError if the element is not found. Pass timeout>0 to wait for
+    late-rendered elements (e.g. after a route change) before typing.
+    """
+    if timeout > 0:
+        if not wait_for_element(selector, timeout=timeout):
+            raise RuntimeError(f"fill_input: element not found: {selector!r}")
+    with _visual.field("fill", selector):
+        focused = js(
+            f"(()=>{{const e=document.querySelector({json.dumps(selector)});"
+            f"if(!e)return false;e.focus();return true;}})()"
+        )
+        if not focused:
+            raise RuntimeError(f"fill_input: element not found: {selector!r}")
+        if clear_first:
+            # Use Chrome's SelectAll command without a printable "a" event.
+            mods = _select_all_modifier()
+            select_all = {"key": "a", "code": "KeyA", "modifiers": mods,
+                          "windowsVirtualKeyCode": 65, "nativeVirtualKeyCode": 65,
+                          "commands": ["SelectAll"]}
+            cdp("Input.dispatchKeyEvent", type="rawKeyDown", **select_all)
+            cdp("Input.dispatchKeyEvent", type="keyUp",
+                **{k: v for k, v in select_all.items() if k != "commands"})
+            _send_key("Backspace")
+        for ch in text:
+            _send_key(ch)
+        js(
+            f"(()=>{{const e=document.querySelector({json.dumps(selector)});"
+            f"if(!e)return;"
+            f"e.dispatchEvent(new Event('input',{{bubbles:true}}));"
+            f"e.dispatchEvent(new Event('change',{{bubbles:true}}));}})();"
+        )
+
+_KEYS = {  # key → (windowsVirtualKeyCode, code, text)
+    "Enter": (13, "Enter", "\r"), "Tab": (9, "Tab", "\t"), "Backspace": (8, "Backspace", ""),
+    "Escape": (27, "Escape", ""), "Delete": (46, "Delete", ""), " ": (32, "Space", " "),
+    "ArrowLeft": (37, "ArrowLeft", ""), "ArrowUp": (38, "ArrowUp", ""),
+    "ArrowRight": (39, "ArrowRight", ""), "ArrowDown": (40, "ArrowDown", ""),
+    "Home": (36, "Home", ""), "End": (35, "End", ""),
+    "PageUp": (33, "PageUp", ""), "PageDown": (34, "PageDown", ""),
+}
+# US-layout physical keys for printable ASCII punctuation: char → (code, virtual key).
+# `code` names the physical key, so it is layout-independent and never the
+# character itself; the virtual key code is the Win32 VK_OEM_* value, which is
+# unrelated to ord(char) for everything except A-Z and 0-9.
+_PUNCTUATION_KEYS = {
+    "`": ("Backquote", 192), "-": ("Minus", 189), "=": ("Equal", 187),
+    "[": ("BracketLeft", 219), "]": ("BracketRight", 221), "\\": ("Backslash", 220),
+    ";": ("Semicolon", 186), "'": ("Quote", 222), ",": ("Comma", 188),
+    ".": ("Period", 190), "/": ("Slash", 191),
+}
+# Characters a US layout only produces with Shift held, mapped to the unshifted
+# character that shares their physical key.
+_SHIFTED_CHARS = {
+    "~": "`", "!": "1", "@": "2", "#": "3", "$": "4", "%": "5", "^": "6",
+    "&": "7", "*": "8", "(": "9", ")": "0", "_": "-", "+": "=",
+    "{": "[", "}": "]", "|": "\\", ":": ";", '"': "'", "<": ",", ">": ".", "?": "/",
+}
+
+
+def _printable_key(char):
+    """(code, virtual key, needs_shift) for one printable ASCII char on a US layout.
+
+    None when the character has no US physical key — accented letters, CJK,
+    emoji. Those still insert from the char event's text, and inventing a
+    keyboard key for them would just be a different wrong answer.
+    """
+    unshifted = _SHIFTED_CHARS.get(char, char)
+    needs_shift = char in _SHIFTED_CHARS or char.isupper()
+    if unshifted.isascii() and "a" <= unshifted.lower() <= "z":
+        return f"Key{unshifted.upper()}", ord(unshifted.upper()), needs_shift
+    if unshifted.isdigit() and unshifted.isascii():
+        return f"Digit{unshifted}", ord(unshifted), needs_shift
+    if unshifted in _PUNCTUATION_KEYS:
+        code, vk = _PUNCTUATION_KEYS[unshifted]
+        return code, vk, needs_shift
+    return None
+
+
+def press_key(key, modifiers=0):
+    """Modifiers bitfield: 1=Alt, 2=Ctrl, 4=Meta(Cmd), 8=Shift.
+
+    Named keys (Enter, Tab, Arrow*, Backspace, ...) and printable characters alike
+    carry the physical `code` and virtual key code a real US keyboard sends, so
+    listeners reading e.key, e.code and e.keyCode all agree. A character that
+    needs Shift on that layout (uppercase, !@#$...) sets the Shift modifier too,
+    unless the caller is already composing a shortcut with Alt/Ctrl/Meta — there,
+    the caller's intent wins over the physical truth.
+    """
+    if len(key) > 1:
+        _visual.note(f"按下 {key}")
+    _send_key(key, modifiers)
+
+
+def _send_key(key, modifiers=0):
+    vk, code, text = _KEYS.get(key, (0, key, ""))
+    if len(key) == 1 and key not in _KEYS:
+        text = key
+        code, vk, needs_shift = _printable_key(key) or ("", 0, False)
+        if needs_shift and not modifiers & (1 | 2 | 4):
+            modifiers |= 8
+    base = {"key": key, "code": code, "modifiers": modifiers, "windowsVirtualKeyCode": vk, "nativeVirtualKeyCode": vk}
+    shortcut_modifiers = modifiers & (1 | 2 | 4)  # Alt/Ctrl/Meta turn single keys into shortcuts.
+    printable_char = len(key) == 1 and bool(text) and not shortcut_modifiers
+    cdp("Input.dispatchKeyEvent", type="keyDown", **base, **({} if printable_char or not text else {"text": text}))
+    if printable_char:
+        cdp("Input.dispatchKeyEvent", type="char", text=text, **{k: v for k, v in base.items() if k != "text"})
+    cdp("Input.dispatchKeyEvent", type="keyUp", **base)
+
+def scroll(x, y, dy=-300, dx=0):
+    _visual.act(x, y, "scroll")
+    cdp("Input.dispatchMouseEvent", type="mouseWheel", x=x, y=y, deltaX=dx, deltaY=dy)
+
+
+# --- visual ---
+def capture_screenshot(path=None, full=False, max_dim=None):
+    """Save a PNG of the current viewport. Set max_dim=1800 on a 2× display to
+    keep the file under the 2000px-per-side limit some image-aware LLMs enforce."""
+    path = path or str(ipc._TMP / "shot.png")
+    try:
+        r = cdp(
+            "Page.captureScreenshot",
+            _response_timeout=SCREENSHOT_IPC_RESPONSE_TIMEOUT_SECONDS,
+            format="png",
+            captureBeyondViewport=full,
+        )
+    except _IPCResponseTimeout as e:
+        raise RuntimeError(
+            f"Page.captureScreenshot timed out after {SCREENSHOT_IPC_RESPONSE_TIMEOUT_SECONDS:g}s"
+        ) from e
+    Path(path).write_bytes(base64.b64decode(r["data"]))
+    if max_dim:
+        from PIL import Image
+        with Image.open(path) as img:
+            if max(img.size) > max_dim:
+                img.thumbnail((max_dim, max_dim))
+                img.save(path)
+    return path
+
+
+# --- tabs ---
+def _is_agent_startup_placeholder(title, url):
+    url = str(url or "")
+    return str(title or "").startswith("Starting agent ") and (
+        url in ("", "about:blank") or url.startswith("about:blank#")
+    )
+
+
+def list_tabs(include_chrome=True):
+    """Every tab with its owner: "you" (with your mark), None (the person's, free
+    to switch_tab) or "taken" (another agent's, shown without title or url)."""
+    out = []
+    for t in _send({"meta": "tabs"})["tabs"]:
+        url = t.get("url", "")
+        if _is_agent_startup_placeholder(t.get("title", ""), url):
+            continue
+        if not include_chrome and url.startswith(INTERNAL):
+            continue
+        tab = {"targetId": t["targetId"], "target_id": t["targetId"], "owner": t["owner"]}
+        # another agent's tab keeps the keys 0.1.13 gave every tab, empty, so t["url"] still works
+        taken = t["owner"] == "taken"
+        tab.update(title="" if taken else t.get("title", ""), url="" if taken else url)
+        if t.get("mark"):
+            tab["mark"] = t["mark"]
+        out.append(tab)
+    return out
+
+def release_tabs():
+    """Call when your task is done: closes the unmarked tabs you opened, gives back the
+    tabs you took from the person, and leaves marked tabs open for them. Only when the
+    whole task is finished and no follow-up or approval is pending."""
+    _refuse_for_shared_owner("release_tabs")
+    try:
+        _visual.finish_all()
+    finally:
+        _send({"meta": "release_tabs"})
+
+def name_session(name):
+    """Name your session. Your tabs' titles show it, so the person sees which agent holds which tab."""
+    return _send({"meta": "name_session", "name": name})["name"]
+
+def mark_tab(tab, mark):
+    """mark="deliverable": the tab stays open for the person when you are done.
+    mark="handoff": the person should act in it now. None clears the mark.
+    Unmarked tabs are released when you go idle; unmarked tabs you opened are closed."""
+    target_id = _target_id(tab)
+    result = _send({"meta": "mark_tab", "target_id": target_id, "mark": mark})
+    if mark:
+        _visual.mark(target_id, mark)
+    return result["mark"]
+
+def current_tab():
+    """Your current tab. A fresh owner gets its own background tab, never the person's."""
+    r = _send({"meta": "current_tab"})
+    return {
+        "targetId": r["targetId"],
+        "target_id": r["targetId"],
+        "url": r["url"],
+        "title": r["title"],
+    }
+
+def _target_id(target):
+    """Accept a raw target id or a tab dict returned by the helpers."""
+    return (target.get("targetId") or target.get("target_id")) if isinstance(target, dict) else target
+
+def activate_tab(target):
+    """Make a target the visible Chrome tab.
+
+    This is intentionally separate from switch_tab(): attaching the agent to a
+    target does not require taking over the user's visible Chrome tab.
+    """
+    target_id = _target_id(target)
+    cdp("Target.activateTarget", targetId=target_id)
+    return target_id
+
+def switch_tab(target, activate=False):
+    """Take a tab and make it your current one, without changing Chrome's visible
+    tab unless activate=True. Another agent's tab fails with tab-taken. A dict
+    from list_tabs() also fails with tab-changed if the tab's url moved since."""
+    req = {"meta": "switch_tab", "target_id": _target_id(target), "activate": activate}
+    if isinstance(target, dict) and target.get("url"):
+        req["url"] = target["url"]
+    session_id = _send(req)["session_id"]
+    _notes.remind(req.get("url"))
+    _visual.show()
+    return session_id
+
+def new_tab(url="about:blank"):
+    """Open a background tab you own and make it current. With a url, an empty current tab is reused."""
+    # Always create blank, then goto: passing url to createTarget races with
+    # attach, so the brief about:blank is "complete" by the time the caller
+    # polls and wait_for_load() returns before navigation actually starts.
+    tid = _send({"meta": "new_tab", "reuse": url != "about:blank"})["target_id"]
+    if url != "about:blank":
+        goto_url(url)
+    return tid
+
+def close_tab(target=None):
+    """Close one of your tabs, the current one by default. Accepts a target id or a tab dict."""
+    _refuse_for_shared_owner("close_tab")
+    return _send({"meta": "close_tab", "target_id": _target_id(target)})["closed"]
+
+
+def ensure_real_tab():
+    """Your current tab, opening your own background tab if you have none. Never takes the person's tab."""
+    return current_tab()
+
+def iframe_target(url_substr):
+    """First cross-origin iframe inside your current tab whose URL contains `url_substr`.
+    Use with js(..., target_id=...). Never an iframe of another tab."""
+    return _send({"meta": "iframe_target", "url": url_substr})["target_id"]
+
+
+
+# --- utility ---
+def wait(seconds=1.0):
+    time.sleep(seconds)
+
+def wait_for_load(timeout=15.0):
+    """Poll document.readyState == 'complete' or timeout."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if js("document.readyState") == "complete":
+            _visual.show()
+            return True
+        time.sleep(0.3)
+    return False
+
+def wait_for_element(selector, timeout=10.0, visible=False):
+    """Poll until querySelector(selector) exists in the DOM, or timeout.
+
+    wait_for_load() misses SPAs — the document is 'complete' before the framework renders.
+    Use this after actions that trigger async rendering (route changes, data fetches).
+    Set visible=True to also require the element to be non-hidden and in-layout.
+    Returns True if found, False on timeout.
+    """
+    check = f"!!document.querySelector({json.dumps(selector)})"
+    if visible:
+        # checkVisibility walks the ancestor chain and respects display:none /
+        # visibility:hidden / opacity:0 on parents, which a getComputedStyle
+        # check on the element alone misses (it returns the descendant's own
+        # style, not the inherited "is this rendered" state). Falls back to
+        # the per-element CSS check on older Chrome that lacks checkVisibility.
+        check = (
+            f"(()=>{{const e=document.querySelector({json.dumps(selector)});"
+            f"if(!e)return false;"
+            f"if(typeof e.checkVisibility==='function')"
+            f"return e.checkVisibility({{checkOpacity:true,checkVisibilityCSS:true}});"
+            f"const s=getComputedStyle(e);"
+            f"return s.display!=='none'&&s.visibility!=='hidden'&&s.opacity!=='0'}})()"
+        )
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if js(check):
+            return True
+        time.sleep(0.3)
+    return False
+
+def wait_for_network_idle(timeout=10.0, idle_ms=500):
+    """Wait until all in-flight requests finish and no Network.* events arrive for idle_ms ms.
+
+    Useful after form submits, SPA route transitions, and any action that triggers
+    XHR/fetch without a visible DOM change. Builds on drain_events() — no daemon changes.
+    Returns True if idle window reached, False on timeout.
+
+    Events are filtered to the active session — a previously-attached background
+    tab (e.g. a polling/SSE page the agent switched away from) keeps emitting
+    Network events into the daemon's global event buffer; without this filter
+    they would poison the idle check on the current tab.
+
+    Two kinds of request start on the tab but finish elsewhere, so they are not
+    waited for: a worker's script (CDP sends it with an empty loaderId, "fetched
+    from worker"; it finishes on the worker's target, or never if the worker
+    stops first), and an out-of-process iframe's requests while the iframe's
+    target is attached (the daemon auto-attaches them; targetId == frameId).
+    When the iframe comes back in process its target detaches and the tab
+    reports its requests again, so they are waited for again.
+    """
+    deadline = time.time() + timeout
+    last_activity = time.time()
+    inflight = {}  # requestId -> frameId
+    children = {}  # sessionId -> targetId of the tab's attached iframes (== their frameId) and workers
+    active_session = _send({"meta": "session"}).get("session_id")
+    while time.time() < deadline:
+        for e in drain_events():
+            if e.get("session_id") != active_session:
+                continue
+            method = e.get("method", "")
+            params = e.get("params", {})
+            if method == "Network.requestWillBeSent":
+                if params.get("loaderId") != "" and params.get("frameId") not in children.values():
+                    inflight[params.get("requestId")] = params.get("frameId")
+                last_activity = time.time()
+            elif method in ("Network.loadingFinished", "Network.loadingFailed"):
+                inflight.pop(params.get("requestId"), None)
+                last_activity = time.time()
+            elif method.startswith("Network."):
+                last_activity = time.time()
+            elif method == "Target.attachedToTarget":
+                child = params["targetInfo"]["targetId"]
+                children[params["sessionId"]] = child
+                inflight = {r: f for r, f in inflight.items() if f != child}
+            elif method == "Target.detachedFromTarget":
+                children.pop(params["sessionId"], None)
+        if not inflight and (time.time() - last_activity) * 1000 >= idle_ms:
+            return True
+        time.sleep(0.1)
+    return False
+
+def js(expression, target_id=None):
+    """Run JS in the attached tab (default) or inside an iframe target (via iframe_target()).
+    A `target_id` that is a free tab takes that tab for you, like switch_tab() without
+    making it current; an iframe must be inside a tab you hold.
+
+    Expressions are evaluated as-is first. If Chrome reports an illegal top-level
+    `return`, the snippet is retried inside a function wrapper, so both
+    `document.title` and `const x = 1; return x` work without mis-wrapping nested
+    functions that contain their own returns.
+    """
+    sid = cdp("Target.attachToTarget", targetId=target_id, flatten=True)["sessionId"] if target_id else None
+    try:
+        result = _js_evaluate(expression, sid)
+    except BaseException:
+        # Keep the evaluation error; a detach failure here must not replace it.
+        if sid:
+            try:
+                _detach_iframe_session(sid)
+            except BaseException:
+                pass
+        raise
+    if sid:
+        _detach_iframe_session(sid)
+    return result
+
+
+def _js_evaluate(expression, sid):
+    try:
+        return _runtime_evaluate(expression, session_id=sid, await_promise=True)
+    except _IllegalReturn:
+        return _runtime_evaluate(_wrap_js_function(expression), session_id=sid, await_promise=True)
+
+
+def _detach_iframe_session(sid):
+    """Release the session js(target_id=...) attached so polling loops do not
+    accumulate one live session (and one event stream) per call. A session that
+    Chrome already dropped (iframe navigated or closed) is not a leak."""
+    try:
+        cdp("Target.detachFromTarget", sessionId=sid)
+    except Exception as e:
+        message = str(e).lower()
+        if "no session with given id" in message or "session with given id not found" in message:
+            return
+        raise
+
+
+_KC = {"Enter": 13, "Tab": 9, "Escape": 27, "Backspace": 8, " ": 32, "ArrowLeft": 37, "ArrowUp": 38, "ArrowRight": 39, "ArrowDown": 40}
+
+
+def dispatch_key(selector, key="Enter", event="keypress"):
+    """Dispatch a DOM KeyboardEvent on the matched element.
+
+    Use this when a site reacts to synthetic DOM key events on an element more reliably
+    than to raw CDP input events.
+    """
+    kc = _KC.get(key, ord(key) if len(key) == 1 else 0)
+    js(
+        f"(()=>{{const e=document.querySelector({json.dumps(selector)});if(e){{e.focus();e.dispatchEvent(new KeyboardEvent({json.dumps(event)},{{key:{json.dumps(key)},code:{json.dumps(key)},keyCode:{kc},which:{kc},bubbles:true}}));}}}})()"
+    )
+
+def upload_file(target, path):
+    """Set a local path or list of paths on a file input identified by CSS or backendNodeId."""
+    files = [path] if isinstance(path, str) else list(path)
+    with _visual.field("upload", target):
+        if not isinstance(target, str):
+            return cdp("DOM.setFileInputFiles", files=files, backendNodeId=target)
+        doc = cdp("DOM.getDocument", depth=-1)
+        node = cdp("DOM.querySelector", nodeId=doc["root"]["nodeId"], selector=target)["nodeId"]
+        if not node:
+            raise RuntimeError(f"no element for {target}")
+        return cdp("DOM.setFileInputFiles", files=files, nodeId=node)
+
+
+def http_get(url, headers=None, timeout=20.0):
+    """Fetch directly over HTTP. Return UTF-8 text or bytes for binary content."""
+    h = {"User-Agent": "Mozilla/5.0", "Accept-Encoding": "gzip"}
+    if headers:
+        h.update(headers)
+    with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=timeout) as r:
+        data = r.read()
+        if r.headers.get("Content-Encoding") == "gzip":
+            data = gzip.decompress(data)
+    try:
+        return data.decode()
+    except UnicodeDecodeError:
+        return data
+
+
+def _personal_source(path):
+    """Only omit the installer comments and their body, preserving traceback line numbers."""
+    source = path.read_text(encoding="utf-8-sig")
+    lines = source.split("\n")
+    begin = None
+    try:
+        for token in tokenize.generate_tokens(io.StringIO(source).readline):
+            if token.type != tokenize.COMMENT:
+                continue
+            marker = token.string.rstrip()
+            if token.line.strip() != marker:
+                continue
+            line = token.start[0]
+            if marker == "# >>> mstack browse >>>":
+                if begin is not None:
+                    raise ValueError(f"{path}:{line} 重复的 mstack browse 开始标记，上一个在第 {begin} 行")
+                begin = line
+            if marker == "# <<< mstack browse <<<":
+                if begin is None:
+                    raise ValueError(f"{path}:{line} 缺少 mstack browse 开始标记")
+                lines[begin - 1:line] = [""] * (line - begin + 1)
+                begin = None
+    except (tokenize.TokenError, IndentationError):
+        # 旧安装段可能随文件一同截断。用户代码本身的语法错误仍交给 compile 定位。
+        if begin is None:
+            return "\n".join(lines)
+    if begin is not None:
+        raise ValueError(f"{path}:{begin} 缺少 mstack browse 结束标记")
+    return "\n".join(lines)
+
+
+def flow(name, **params):
+    """运行个人工作区中的流程，例如 flow("shop/查单", order="123")。"""
+    return _notes.run_flow(name, params, _script_names())
+
+
+def _script_names():
+    return {key: value for key, value in globals().items() if not key.startswith("_")} | _personal
+
+
+_personal = {}
+
+
+def script_globals():
+    """Load personal functions only at script startup. Keep core actions unchanged."""
+    _personal.clear()
+    path = AGENT_WORKSPACE / "agent_helpers.py"
+    if path.is_file():
+        personal = {"__name__": "browser_harness_agent_helpers", "__file__": str(path)}
+        exec(compile(_personal_source(path), str(path), "exec"), personal)
+        _personal.update((key, value) for key, value in personal.items() if not key.startswith("_"))
+    return _script_names()

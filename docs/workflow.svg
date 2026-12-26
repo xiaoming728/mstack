@@ -67,6 +67,7 @@ text{font-family:system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'PingFang 
 <g data-skill="demo">
 <rect x="501" y="238" width="206" height="76" rx="9" class="card"/>
 <text x="513" y="261" class="name">demo</text>
+<text x="695" y="260" class="calls" text-anchor="end">uses browse</text>
 <text x="513" y="282" class="what">Lets you try it first</text>
 <text x="513" y="302" class="say">“Mock up a few options”</text>
 </g>
@@ -191,6 +192,7 @@ text{font-family:system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'PingFang 
 <g data-skill="show">
 <rect x="40" y="1088" width="288" height="76" rx="9" class="card"/>
 <text x="52" y="1111" class="name">show</text>
+<text x="316" y="1110" class="calls" text-anchor="end">uses browse</text>
 <text x="52" y="1132" class="what">Draws flows and changes</text>
 <text x="52" y="1152" class="say">“Draw this for me”</text>
 </g>

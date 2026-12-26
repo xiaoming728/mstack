@@ -156,7 +156,7 @@ mkdir -p ~/.agents/skills && cp -R mstack/skills/* ~/.agents/skills/   # 共享�
 | [swarm](skills/swarm/SKILL.md) | 输入 `/mstack:swarm` 加任务 | 把活拆成互不重叠的几路同时做，最后核对有没有漏、去掉重复，汇总成一份带证据的报告。 |
 | [guard](skills/guard/SKILL.md) | “上次说过又犯了” / “加一道防线” | 把反复犯的错做成自动检查，写错就报错，并用真实错例证明拦得住。 |
 | [retro](skills/retro/SKILL.md) | 输入 `/mstack:retro`，可加“给 CLAUDE.md 瘦身” | 把踩过的坑记到对的地方，清掉没用和重复的规则。先列给你看，同意后再改。 |
-| [browse](skills/browse/SKILL.md) | “看我浏览器里开着的页面” / “打开网页点一下” | 操作真实的 Chrome，每步核实。可以显示光边和鼠标，框出要操作的元素，旁边是 AI 写的每一步说明。记得每个网站怎么操作，做熟的流程直接重跑。测自己开发的页面时，先用项目自带的测试工具，测不到的再补。需要先装 [browser-harness](https://github.com/browser-use/browser-harness)。 |
+| [browse](skills/browse/SKILL.md) | “看我浏览器里开着的页面” / “打开网页点一下” | 操作 Chrome，每步核实。用光边框出目标，鼠标旁显示 AI 下一步要做什么。能读取站点笔记、运行已保存的流程。测自己的页面时，先跑项目现有的测试，再补测遗漏的部分。自带本地控制核心，需要 Chrome 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)。 |
 
 ### 调用关系
 
@@ -165,7 +165,7 @@ mkdir -p ~/.agents/skills && cp -R mstack/skills/* ~/.agents/skills/   # 共享�
 - **`think`** 按缺口调用 `reframe`、`research`、`grill`、`define`、`demo`，拍板后接 `spec`。
 - **`spec`** 按需调用 `grill`、`define`、`demo`、`unslop`，读取 `map` 维护的功能地图，定稿后接 `build`。
 - **`build`** 开发时按需调用 `design`、`tdd`、`debug`，改公共接口或数据格式时用 `impact`，依次交 `review` 和 `verify`，交付时询问是否调用 `map` 更新功能地图。要发版时提示你输入 `/mstack:ship`。
-- **`verify`** 验网页时用 `browse` 操作真实浏览器。
+- **`verify`** 用 `browse` 验收网页。`demo`、`show`、`debug` 和 `map` 需要操作本机页面时也用它的隔离模式。
 - **`show`** 画完后用 `unslop` 改一遍图里和页面上的文字。
 - **`retro`** 发现能自动检查的规则，经你同意后交给 `guard`。
 
@@ -207,7 +207,8 @@ your-project/
 ## 环境要求
 
 - **Python 3.9+** 运行 `spec` 和 `unslop` 自带的检查脚本。
-- **Node.js 22+**（零外部依赖）运行本仓库本地校验（`npm run verify`）。
+- 使用 `browse` 需要 **Chrome 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)**。uv 自动准备 Python 3.11+ 和 `browse.py.lock` 锁定的依赖，首次运行可能需要联网。无需另装全局浏览器命令或助手。
+- **Node.js 22+** 用于仓库校验。`npm run verify` 还会用 Python 和 uv 跑回归测试。
 
 ## 目录结构
 
@@ -245,9 +246,9 @@ claude plugin validate .
 
 ## 参考来源
 
-每个技能都是在读过上游原文后按同一套工作流重写的，没有整段照搬：
+各技能参考了下表中的项目。`browse` 自带的本地浏览器控制核心改自 Browser Use 的 [browser-harness 0.1.16](https://github.com/browser-use/browser-harness/tree/7080b112d508459236a4124d874637f980b44ba3/src/browser_harness)。`skills/browse/scripts/browser_harness/` 下保留了来源和改动说明（`UPSTREAM.md`）及原始 MIT 许可证（`LICENSE`）。
 
-| 技能 | 参考 |
+| 技能 | 来源与参考 |
 | --- | --- |
 | think | [Waza](https://github.com/tw93/Waza) `think`、[superpowers](https://github.com/obra/superpowers) `brainstorming` |
 | grill | [mattpocock/skills](https://github.com/mattpocock/skills) `grilling`、`to-questionnaire`，pstack `in-your-own-words` |
@@ -271,7 +272,7 @@ claude plugin validate .
 | swarm | pstack `swarm` |
 | guard | pstack `correct`，[Harness²](https://github.com/google-research/harness2) |
 | retro | mattpocock/skills `retro`，pstack `reflect`、`no-prose`，[Harness²](https://github.com/google-research/harness2) |
-| browse | browser-harness 自带的技能，[cursor-team-kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) `control-ui` |
+| browse | browser-harness 的本地控制源码和自带技能，[cursor-team-kit](https://github.com/cursor/plugins/tree/main/cursor-team-kit) `control-ui` |
 
 `pstack` 位于 [cursor/plugins](https://github.com/cursor/plugins)。除注明外，参考项目均为 MIT 许可证。
 

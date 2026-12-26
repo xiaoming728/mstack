@@ -1,5 +1,13 @@
 # 更新日志
 
+## 0.7.0 - 2026-12-26
+
+- `verify`、`demo`、`show`、`debug` 和 `map` 需要操作本机页面时，统一使用 `browse` 的隔离模式。
+- `browse` 自带基于 Browser Use 的 `browser-harness 0.1.16` 修改的本地核心，保留上游 MIT 许可。准备好 Chrome 和 uv 即可。uv 自动准备 Python 3.11+ 和锁定的依赖，首次运行可能需要联网。
+- 升级前先结束旧版浏览器任务。更新整个 `browse` 目录后，用 `uv run --locked --script "<技能目录>/scripts/browse.py" --status` 检查安装。脚本和个人指令如有旧命令，按 `skills/browse/SKILL.md` 改用新入口。无需卸载旧版全局命令或另装助手。
+- 跨版本更新时先释放标签，对空闲的旧连接用 `--disconnect`。若旧版专用 Chrome 仍占用端口，核对专用配置目录和端口后从系统进程管理器退出该实例，保留本人 Chrome。
+- 光边、AI 鼠标和站点记忆默认开启。原有笔记、流程、配色和个人函数继续使用。需要更新社区笔记时，在新入口后加 `--sync-notes`。
+
 ## 0.6.1 - 2026-12-26
 
 - 修复：`agent_helpers.py` 里自己导入过 `cdp` 等函数时，`browse` 的光边会留在截图里。更新后重跑一次 `assets/helpers/install.py`。
