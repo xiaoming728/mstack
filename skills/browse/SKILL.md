@@ -84,6 +84,24 @@ PowerShell 的管道会把中文变成问号，先存成文件，再用 `cmd /c 
 
 用户没让装就不代装。Chrome 每次都从这个目录读扩展，目录挪走或删掉就失效。没装也不影响使用，标签标题仍有 🐴 和任务名。用户看过的标签、固定的标签和用户自己的标签组，扩展都不动。
 
+### 光边和 AI 鼠标
+
+装上后，AI 操作看得见的窗口时，网页四周有柔光，鼠标滑到要点的位置并带任务名，做完变绿再淡出。用户说想看见 AI 在操作哪里，或让你装时，运行一次：
+
+```bash
+python <本技能目录>/assets/visual/bh_visual.py --install
+```
+
+去掉用 `--remove`。装好后照常写脚本，不用额外调用：
+
+- `click_at_xy`、`fill_input`、`scroll` 自动带动画，每次点击多花 0.2–0.5 秒。后台标签和无界面浏览器不显示，也不变慢。
+- `capture_screenshot` 会先藏起光边，截图是干净的网页。
+- `name_session` 的名字就是鼠标上的任务名，所以要先起名。
+- 做完要调用 `release_tabs()` 或 `mark_tab(标签, "deliverable")`，光边才会变绿；都没调用时，一分钟没动作自动消失。
+- 临时不要就在命令前加 `BH_VISUAL=0`。
+
+颜色默认暖橙。装了上面的扩展时，请用户点工具栏里的“AI 标签分组”图标自己选；没装时改 `~/.config/browser-harness/agent-workspace/visual.json` 的 `{"color": "#2563EB"}`。
+
 ## 5. 收尾
 
 1. 要留给用户看的标签先 `mark_tab(标签, "deliverable")`；等用户接着操作的用 `"handoff"`。

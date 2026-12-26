@@ -156,7 +156,7 @@ mkdir -p ~/.agents/skills && cp -R mstack/skills/* ~/.agents/skills/   # 共用�
 | [swarm](skills/swarm/SKILL.md) | 輸入 `/mstack:swarm` 加任務 | 把工作拆成互不重疊的幾路同時做，最後核對有沒有漏、去掉重複，彙整成一份帶證據的報告。 |
 | [guard](skills/guard/SKILL.md) | 「上次說過又犯了」 / 「加一道防線」 | 把反覆犯的錯做成自動檢查，寫錯就報錯，並用真實錯例證明攔得住。 |
 | [retro](skills/retro/SKILL.md) | 輸入 `/mstack:retro`，可加「幫 CLAUDE.md 瘦身」 | 把踩過的坑記到對的地方，清掉沒用和重複的規則。先列給你看，同意後再改。 |
-| [browse](skills/browse/SKILL.md) | 「看我瀏覽器裡開著的頁面」 / 「打開網頁點一下」 | 操作真實的 Chrome，每步核實。測自己開發的頁面時，先用專案自帶的測試工具，測不到的再補。需要先裝 [browser-harness](https://github.com/browser-use/browser-harness)。 |
+| [browse](skills/browse/SKILL.md) | 「看我瀏覽器裡開著的頁面」 / 「打開網頁點一下」 | 操作真實的 Chrome，每步核實。可以顯示光邊和帶任務名的滑鼠，看得見 AI 在操作哪裡。測自己開發的頁面時，先用專案自帶的測試工具，測不到的再補。需要先裝 [browser-harness](https://github.com/browser-use/browser-harness)。 |
 
 ### 呼叫關係
 
