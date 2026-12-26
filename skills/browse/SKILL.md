@@ -86,7 +86,7 @@ PowerShell 的管道会把中文变成问号，先存成文件，再用 `cmd /c 
 
 ### 光边和 AI 鼠标
 
-装上后，AI 操作看得见的窗口时，网页四周有柔光，鼠标滑到要点的位置并带任务名，做完变绿再淡出。用户说想看见 AI 在操作哪里，或让你装时，运行一次：
+装上后，AI 操作看得见的窗口时，网页四周有柔光，要操作的元素加框，鼠标滑过去并写明这一步在做什么（如“查订单 · 点击「查询」”），做完变绿再淡出。用户说想看见 AI 在操作哪里，或让你装时，运行一次：
 
 ```bash
 python <本技能目录>/assets/visual/bh_visual.py --install
@@ -94,9 +94,9 @@ python <本技能目录>/assets/visual/bh_visual.py --install
 
 去掉用 `--remove`。装好后照常写脚本，不用额外调用：
 
-- `click_at_xy`、`fill_input`、`scroll` 自动带动画，每次点击多花 0.2–0.5 秒。后台标签和无界面浏览器不显示，也不变慢。
+- `click_at_xy`、`fill_input`、`upload_file`、`scroll`、`press_key` 自动带动画和说明，每次点击多花 0.2–0.5 秒。直接用 `cdp("Input…")` 的不带。说明取自元素名称，不含填写的内容。后台标签和无界面浏览器不显示，也不变慢。
 - `capture_screenshot` 会先藏起光边，截图是干净的网页。
-- `name_session` 的名字就是鼠标上的任务名，所以要先起名。
+- `name_session` 的名字会写在每一步前面，所以要先起名。
 - 做完要调用 `release_tabs()` 或 `mark_tab(标签, "deliverable")`，光边才会变绿；都没调用时，一分钟没动作自动消失。
 - 临时不要就在命令前加 `BH_VISUAL=0`。
 

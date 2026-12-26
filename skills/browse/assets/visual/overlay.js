@@ -22,7 +22,7 @@
     filter: drop-shadow(0 0 5px color-mix(in srgb, var(--m) 80%, transparent))
       drop-shadow(0 0 13px color-mix(in srgb, var(--m) 45%, transparent)); }
   path { fill: var(--m); stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
-  .tag { position: absolute; left: 14px; top: 20px; max-width: 240px; overflow: hidden; text-overflow: ellipsis;
+  .tag { position: absolute; left: 14px; top: 20px; max-width: 320px; overflow: hidden; text-overflow: ellipsis;
     white-space: nowrap; font: 500 12px/16px system-ui, sans-serif; padding: 3px 8px; border-radius: 4px 9px 9px 9px;
     color: var(--t); background: color-mix(in srgb, var(--m) 80%, #000); box-shadow: 0 1px 3px #0003; }
   .done .tag { color: #fff; }
@@ -32,7 +32,8 @@
     border: 3px solid var(--m); background: color-mix(in srgb, var(--m) 30%, transparent); animation: ring .65s ease-out forwards; }
   @keyframes ring { from { transform: scale(.22); opacity: .95; } to { transform: scale(1); opacity: 0; } }
   .aim { position: absolute; box-sizing: border-box; border: 2px solid var(--m); border-radius: 6px;
-    background: color-mix(in srgb, var(--m) 12%, transparent); animation: fade 1s ease-in forwards; }
+    background: color-mix(in srgb, var(--m) 10%, transparent); transition: opacity .35s; }
+  .aim.out { opacity: 0; }
   @keyframes fade { from { opacity: .95; } to { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .glow { animation: none; } .ring { animation-name: fade; } }`;
   const el = (cls, parent) => {
@@ -62,14 +63,14 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let pos = null, timer = 0;
   const later = (fn, ms) => { clearTimeout(timer); timer = setTimeout(fn, ms); };
-  const clear = () => { clearTimeout(timer); all.classList.remove("on", "done"); host.remove(); pos = null; cur.classList.remove("at"); };
+  const clear = () => { clearTimeout(timer); clearTimeout(rest); unframe(); all.classList.remove("on", "done"); host.remove(); pos = null; cur.classList.remove("at"); };
 
   function show(color) {
     if (!document.documentElement || location.href === "about:blank") return false;
     const [r, g, b] = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16));
     all.style.setProperty("--c", color);
     all.style.setProperty("--t", (r * 299 + g * 587 + b * 114) / 1000 > 175 ? "#141413" : "#fff");
-    tag.textContent = document.title.match(/^🐴([^\s📌✋]+)/u)?.[1] || "AI";
+    say();
     if (!host.isConnected) document.documentElement.append(host);
     try {
       // 网页的对话框会盖住光边，这时重新置顶
@@ -88,15 +89,57 @@
     return true;
   }
 
-  function press(x, y) {
-    const hit = document.elementFromPoint(x, y);
-    const target = hit?.closest("a,button,input,select,textarea,label,summary,[role=button],[role=link],[role=tab],[role=menuitem],[role=option],[role=checkbox]") ?? hit;
+  const task = () => document.title.match(/^🐴([^\s📌✋]+)/u)?.[1] || "AI";
+  let rest = 0;
+  function say(step) {
+    clearTimeout(rest);
+    tag.textContent = step ? `${task()} · ${step}` : task();
+    // 这一步早就做完了还写着它，会让人以为 AI 卡在这里
+    if (step) rest = setTimeout(say, 4000);
+  }
+
+  const ACTIVE = "a,button,input,select,textarea,label,summary,[contenteditable],[role=button],[role=link],[role=tab],[role=menuitem],[role=option],[role=checkbox],[role=radio],[role=switch],[role=combobox],[role=textbox]";
+  function at(x, y) {
+    let hit = document.elementFromPoint(x, y);
+    for (let inner; (inner = hit?.shadowRoot?.elementFromPoint(x, y)) && inner !== hit;) hit = inner;
+    return hit?.closest(ACTIVE) ?? hit;
+  }
+  // 元素叫什么。输入框只取栏目名，不取里面填的内容，免得露出密码
+  function named(e) {
+    if (!e?.matches(ACTIVE)) return "";
+    const field = e.matches("input:not([type=button],[type=submit],[type=reset]),select,textarea,[contenteditable],[role=textbox],[role=combobox]");
+    const by = e.getAttribute("aria-labelledby")?.split(/\s+/).map(id => e.getRootNode().getElementById?.(id)?.textContent).join(" ");
+    const name = [by, e.getAttribute("aria-label"), e.labels?.[0] && [...e.labels[0].childNodes].filter(n => !n.matches?.("select,textarea")).map(n => n.textContent).join(" "),
+      e.getAttribute("placeholder"), !field && (e.innerText || e.value), e.getAttribute("title"), e.querySelector("img[alt]")?.alt]
+      .map(t => (typeof t === "string" ? t : "").replace(/\s+/g, " ").trim()).find(Boolean) ?? "";
+    const chars = [...name];
+    return chars.length > 16 ? `${chars.slice(0, 15).join("")}…` : name;
+  }
+
+  let frame = null; // 当前的框；元素移动时跟着走，元素没了就消失
+  function unframe(ms = 0) {
+    const old = frame;
+    frame = null;
+    if (!old) return;
+    old.classList.add("out");
+    setTimeout(() => old.remove(), ms || 400);
+  }
+  function outline(target) {
+    unframe();
     const box = target?.getBoundingClientRect();
-    if (box && box.width * box.height < innerWidth * innerHeight * .3) {
-      const aim = el("aim", all);
-      aim.style.cssText = `left:${box.left - 3}px;top:${box.top - 3}px;width:${box.width + 6}px;height:${box.height + 6}px`;
-      setTimeout(() => aim.remove(), 1000);
-    }
+    if (!box?.width || box.width * box.height > innerWidth * innerHeight * .3) return;
+    const mine = frame = el("aim", all);
+    const follow = () => {
+      const b = target.getBoundingClientRect();
+      if (!mine.isConnected) return;
+      if (!target.isConnected || !b.width) return mine.remove();
+      mine.style.cssText = `left:${b.left - 3}px;top:${b.top - 3}px;width:${b.width + 6}px;height:${b.height + 6}px`;
+      requestAnimationFrame(follow);
+    };
+    follow();
+  }
+
+  function press(x, y) {
     const ring = el("ring", all);
     ring.style.left = `${x}px`;
     ring.style.top = `${y}px`;
@@ -104,10 +147,15 @@
     if (!still.matches) svg.animate([{ scale: 1 }, { scale: .84 }, { scale: 1 }], 240);
   }
 
-  // 返回点击前要等多少毫秒；没人看得见时返回 0，不拖慢操作
-  function act(x, y, color, click) {
+  const VERB = { click: "点击", fill: "填写", upload: "上传文件", scroll: "滚动页面" };
+  // 返回操作前要等多少毫秒；没人看得见时返回 0，不拖慢操作
+  function act(x, y, color, kind, selector) {
     if (!show(color)) return 0;
-    root.querySelectorAll(".aim").forEach(e => e.remove());
+    const target = kind === "scroll" ? null : selector ? document.querySelector(selector) : at(x, y);
+    const name = named(target);
+    say(VERB[kind] + (name && `「${name}」`));
+    outline(target);
+    const held = frame;
     const from = pos ?? { x: Math.min(x + 130, innerWidth - 20), y: Math.min(y + 100, innerHeight - 20) };
     const dx = x - from.x, dy = y - from.y, far = Math.hypot(dx, dy);
     pos = { x, y };
@@ -116,7 +164,7 @@
     cur.classList.add("at");
     tag.classList.toggle("left", x + 22 + tag.offsetWidth > innerWidth);
     tag.classList.toggle("up", y + 44 > innerHeight);
-    if (document.hidden) return 0;
+    if (document.hidden) { unframe(); return 0; }
     let ms = 0;
     if (far > 2 && !still.matches) {
       ms = Math.min(400, 120 + far * .4);
@@ -126,15 +174,23 @@
         return { transform: `translate(${from.x + dx * p - dy * off}px, ${from.y + dy * p + dx * off}px) rotate(${22 * side * bend}deg)` };
       }), ms);
     }
-    if (!click) return 0;
+    if (kind === "scroll") return 0;
     setTimeout(press, ms, x, y);
+    // 填写和上传由 settle 收框；中途出错也不会一直框着
+    setTimeout(() => frame === held && unframe(), ms + (kind === "click" ? 1000 : 30000));
     return ms + 80;
+  }
+
+  function note(step, color) {
+    if (show(color)) say(step);
   }
 
   // 返回要等多少毫秒，用户才来得及看到变绿
   function done() {
     if (!host.isConnected || !all.classList.contains("on")) return 0;
     all.classList.add("done");
+    unframe();
+    clearTimeout(rest);
     tag.textContent = "已完成";
     later(() => { all.classList.remove("on"); later(clear, 300); }, 1300);
     return document.hidden ? 0 : 1200;
@@ -152,5 +208,5 @@
     return x < 0 || y < 0 || x > innerWidth || y > innerHeight ? null : [x, y];
   }
 
-  globalThis.__bhVisual = { show, act, done, clear, shot, spot };
+  globalThis.__bhVisual = { show, act, note, settle: () => unframe(), done, clear, shot, spot };
 })();

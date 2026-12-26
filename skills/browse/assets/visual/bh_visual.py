@@ -24,7 +24,7 @@ def build(h):
     raw = h.cdp
     source = Path(__file__).with_name("overlay.js").read_text(encoding="utf-8")
     config = Path(h.AGENT_WORKSPACE) / "visual.json"
-    state = {"on": None, "color": None}
+    state = {"on": None, "color": None, "field": False}
 
     def enabled():
         if state["on"] is None:
@@ -95,8 +95,17 @@ def build(h):
         call(f"show({json.dumps(color())})")
 
     @quiet
-    def act(x, y, click):
-        time.sleep((call(f"act({float(x)}, {float(y)}, {json.dumps(color())}, {json.dumps(click)})") or 0) / 1000)
+    def act(x, y, kind, selector=None):
+        args = ", ".join(json.dumps(a) for a in (float(x), float(y), color(), kind, selector))
+        time.sleep((call(f"act({args})") or 0) / 1000)
+
+    @quiet
+    def note(step):
+        call(f"note({json.dumps(step)}, {json.dumps(color())})")
+
+    @quiet
+    def settle():
+        call("settle()")
 
     @quiet
     def spot(selector):
@@ -128,8 +137,23 @@ def build(h):
             switch(now)
         finish()
 
-    click, fill, scroll_, load, switch, release, mark_ = (
-        h.click_at_xy, h.fill_input, h.scroll, h.wait_for_load, h.switch_tab, h.release_tabs, h.mark_tab)
+    click, fill, upload, key_, type_, scroll_, load, switch, release, mark_ = (
+        h.click_at_xy, h.fill_input, h.upload_file, h.press_key, h.type_text, h.scroll, h.wait_for_load, h.switch_tab, h.release_tabs, h.mark_tab)
+
+    def on_field(kind, selector, do):
+        """填写和上传期间一直框着，做完再收。"""
+        at = spot(selector) if isinstance(selector, str) else None
+        if at:
+            act(*at, kind, selector)
+        elif kind == "upload":  # 上传框常被网页藏起来，没有位置可指
+            note("上传文件")
+        state["field"] = True
+        try:
+            return do()
+        finally:
+            state["field"] = False
+            if at:
+                settle()
 
     @functools.wraps(raw)
     def cdp(method, *args, **kwargs):
@@ -143,18 +167,32 @@ def build(h):
 
     @functools.wraps(click)
     def click_at_xy(x, y, *args, **kwargs):
-        act(x, y, True)
+        act(x, y, "click")
         return click(x, y, *args, **kwargs)
 
     @functools.wraps(fill)
     def fill_input(selector, *args, **kwargs):
-        if at := spot(selector):
-            act(*at, True)
-        return fill(selector, *args, **kwargs)
+        return on_field("fill", selector, lambda: fill(selector, *args, **kwargs))
+
+    @functools.wraps(upload)
+    def upload_file(target, *args, **kwargs):
+        return on_field("upload", target, lambda: upload(target, *args, **kwargs))
+
+    @functools.wraps(key_)
+    def press_key(key, *args, **kwargs):
+        # 填表时逐字按键，只提示单独按下的功能键
+        if not state["field"] and len(key) > 1:
+            note(f"按下 {key}")
+        return key_(key, *args, **kwargs)
+
+    @functools.wraps(type_)
+    def type_text(text):
+        note("输入文字")
+        return type_(text)
 
     @functools.wraps(scroll_)
     def scroll(x, y, *args, **kwargs):
-        act(x, y, False)
+        act(x, y, "scroll")
         return scroll_(x, y, *args, **kwargs)
 
     @functools.wraps(load)
@@ -181,7 +219,7 @@ def build(h):
         finish_all()
         return release()
 
-    return {f.__name__: f for f in (cdp, click_at_xy, fill_input, scroll, wait_for_load, switch_tab, mark_tab, release_tabs)}
+    return {f.__name__: f for f in (cdp, click_at_xy, fill_input, upload_file, press_key, type_text, scroll, wait_for_load, switch_tab, mark_tab, release_tabs)}
 
 
 def workspace():

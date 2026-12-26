@@ -26,7 +26,7 @@ def harness(agent="Chrome/159", fail=None, dialog=None, evaluate=0):
             return {"targetInfos": []}
         if method == "Runtime.evaluate":
             log.append(params["expression"].rsplit("__bhVisual.", 1)[1])
-            return {"result": {"value": True if "shot" in log[-1] else evaluate}}
+            return {"result": {"value": True if "shot" in log[-1] else [5, 6] if "spot" in log[-1] else evaluate}}
         log.append(method)
         if params.get("boom"):
             raise RuntimeError("截图失败")
@@ -37,7 +37,7 @@ def harness(agent="Chrome/159", fail=None, dialog=None, evaluate=0):
     h._target_id = lambda t: t["targetId"]
     h.list_tabs = lambda: []
     h.current_tab = lambda: {"targetId": "a"}
-    for name in ("click_at_xy", "fill_input", "scroll", "wait_for_load", "switch_tab", "release_tabs", "mark_tab"):
+    for name in ("click_at_xy", "fill_input", "upload_file", "press_key", "type_text", "scroll", "wait_for_load", "switch_tab", "release_tabs", "mark_tab"):
         def fn(*a, _n=name, **k):
             log.append(_n)
             return _n
@@ -52,7 +52,31 @@ os.environ.pop("BH_VISUAL", None)
 # 正常：先画再点，返回值不变
 h, log = harness()
 assert bh_visual.build(h)["click_at_xy"](3, 4) == "click_at_xy"
-assert log == ["draw", 'act(3.0, 4.0, "#D97757", true)', "click_at_xy"], log
+assert log == ["draw", 'act(3.0, 4.0, "#D97757", "click", null)', "click_at_xy"], log
+
+# 填写：先框住、再填、最后收框；填写出错也要收框。逐字按键不逐个提示，单独按功能键才提示
+for fails in (False, True):
+    h, log = harness()
+    def fill(selector, text, clear_first=True, timeout=0.0):
+        made["press_key"]("Backspace")
+        log.append(("fill", selector, text, timeout))
+        if fails:
+            raise RuntimeError("填写失败")
+    fill.__name__ = "fill_input"
+    h.fill_input = fill
+    made = bh_visual.build(h)
+    try:
+        made["fill_input"]("#q", "密码123", timeout=2)
+    except RuntimeError:
+        assert fails
+    steps = [x for x in log if x != "draw"]
+    assert steps == ['spot("#q")', 'act(5.0, 6.0, "#D97757", "fill", "#q")', "press_key", ("fill", "#q", "密码123", 2), "settle()"], steps
+    del log[:]
+    made["press_key"]("Enter"), made["press_key"]("a")
+    assert [x for x in log if x != "draw"] == ['note("\\u6309\\u4e0b Enter", "#D97757")', "press_key", "press_key"], log
+h, log = harness()
+assert bh_visual.build(h)["upload_file"](42, "a.png") == "upload_file"  # 目标可以是节点编号
+assert log[-1] == "upload_file" and log[-2].startswith("note("), log
 
 # 画不出来也照样点；换页瞬间的错误只跳过一次，超时才整轮停用
 for error, draws in ((RuntimeError("换页中"), 2), (TimeoutError("卡住"), 1)):
