@@ -34,3 +34,6 @@ const keepExisting = async () => {
 };
 chrome.runtime.onInstalled.addListener(keepExisting);
 chrome.runtime.onStartup.addListener(keepExisting);
+
+// browser-harness 只在后台脚本醒着时读得到颜色，换颜色时要叫醒它
+chrome.storage.local.onChanged.addListener(() => {});
