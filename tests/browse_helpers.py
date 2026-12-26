@@ -228,6 +228,29 @@ with tempfile.TemporaryDirectory() as d:
     run([]), run(["--remove"])
     assert not target.exists()
 
+# 用户自己的函数文件常在开头导入原版函数；browser-harness 会把那些名字再写回去，不能盖掉装好的版本
+with tempfile.TemporaryDirectory() as d:
+    package = Path(d, "browser_harness")
+    package.mkdir()
+    (package / "__init__.py").write_text("", encoding="utf-8")
+    names = ("click_at_xy", "fill_input", "upload_file", "press_key", "type_text", "scroll", "wait_for_load", "switch_tab", "release_tabs", "mark_tab", "new_tab", "goto_url")
+    (package / "helpers.py").write_text("import importlib.util\ndef cdp(method, **k): return {}\n" + "".join(f"def {n}(*a, **k): pass\n" for n in names) + f"""
+AGENT_WORKSPACE = {d!r}
+def _load():
+    spec = importlib.util.spec_from_file_location("own", {str(Path(d, "agent_helpers.py"))!r})
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for name, value in vars(module).items():
+        if not name.startswith("_"):
+            globals()[name] = value
+_load()
+""", encoding="utf-8")
+    Path(d, "agent_helpers.py").write_text("from browser_harness.helpers import cdp, new_tab as open_tab\ndef scroll(*a): return '我自己的'\n", encoding="utf-8")
+    env = {**os.environ, "BH_AGENT_WORKSPACE": d, "PYTHONPATH": d, "PYTHONUTF8": "1"}
+    subprocess.run([sys.executable, "-c", f"import sys; sys.path.insert(0, {str(HELPERS)!r}); import install; install.install()"], check=True, capture_output=True, env=env)
+    out = subprocess.run([sys.executable, "-c", "from browser_harness import helpers as h; print(h.cdp.__code__.co_filename.endswith('visual.py'), h.open_tab.__code__.co_filename.endswith('memory.py'), h.scroll())"], capture_output=True, text=True, encoding="utf-8", env=env)
+    assert out.stdout.strip() == "True True 我自己的", out.stdout + out.stderr
+
 # 插件名和默认色在几个文件里各写了一份，改一处要一起改
 ext = HELPERS.parent / "tab-groups"
 assert json.loads((ext / "manifest.json").read_text(encoding="utf-8"))["name"] == visual.EXTENSION
