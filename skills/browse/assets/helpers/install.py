@@ -24,6 +24,7 @@ def install(remove=False):
 def _mstack_browse(folder={str(Path(__file__).absolute().parent)!r}):
     import importlib.util, os, sys
     from browser_harness import helpers
+    before = dict(vars(helpers))
     for name in ("visual", "memory"):
         path = os.path.join(folder, name + ".py")
         if not os.path.exists(path):
@@ -35,6 +36,11 @@ def _mstack_browse(folder={str(Path(__file__).absolute().parent)!r}):
             vars(helpers).update(module.build(helpers))
         except Exception as e:
             print(f"[browse] {{name}} 没有加载：{{e}}", file=sys.stderr)
+    # 这个文件开头导入的原版函数会被写回 browser-harness，盖掉上面装好的，所以一起换掉；自己写的不动
+    for name, value in list(globals().items()):
+        for key, old in before.items():
+            if callable(value) and value is old and vars(helpers)[key] is not old:
+                globals()[name] = vars(helpers)[key]
 _mstack_browse()
 {END}'''
     new = "\n\n\n".join(p for p in (rest, block) if p)
