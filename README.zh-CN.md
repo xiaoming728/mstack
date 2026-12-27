@@ -155,7 +155,7 @@ mkdir -p ~/.agents/skills && cp -R mstack/skills/* ~/.agents/skills/   # 共享�
 | [arena](skills/arena/SKILL.md) | 输入 `/mstack:arena` 加题目 | 同一个问题让几个候选各做一份，匿名评审后选一份底稿，再把其他几份的优点融进来。 |
 | [swarm](skills/swarm/SKILL.md) | 输入 `/mstack:swarm` 加任务 | 把活拆成互不重叠的几路同时做，最后核对有没有漏、去掉重复，汇总成一份带证据的报告。 |
 | [guard](skills/guard/SKILL.md) | “上次说过又犯了” / “加一道防线” | 把反复犯的错做成自动检查，写错就报错，并用真实错例证明拦得住。 |
-| [retro](skills/retro/SKILL.md) | 输入 `/mstack:retro`，可加“给 CLAUDE.md 瘦身” | 把踩过的坑记到对的地方，清掉没用和重复的规则。先列给你看，同意后再改。 |
+| [retro](skills/retro/SKILL.md) | 输入 `/mstack:retro`，可加“给 CLAUDE.md 瘦身”或“最近 3 天用了哪些技能” | 把踩过的坑记到对的地方，清掉没用和重复的规则；也能跨会话统计技能，加载、使用和结果分开算。先列给你看，同意后再改。 |
 | [browse](skills/browse/SKILL.md) | “看我浏览器里开着的页面” / “打开网页点一下” | 操作 Chrome，每步核实。用光边框出目标，鼠标旁显示 AI 下一步要做什么。能读取站点笔记、运行已保存的流程。测自己的页面时，先跑项目现有的测试，再补测遗漏的部分。自带本地控制核心，需要 Chrome 和 [uv](https://docs.astral.sh/uv/getting-started/installation/)。 |
 
 ### 调用关系

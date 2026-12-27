@@ -155,7 +155,7 @@ Most coding-agent failures fall into three buckets:
 | [arena](skills/arena/SKILL.md) | Type `/mstack:arena` plus the problem | Several candidates solve the same problem independently; a blind review picks a base, then the best parts of the others are worked in. |
 | [swarm](skills/swarm/SKILL.md) | Type `/mstack:swarm` plus the task | Splits work into non-overlapping slices, runs them at once, then checks coverage, removes duplicates, and reports with evidence. |
 | [guard](skills/guard/SKILL.md) | "you made that mistake again" / "add a guardrail" | Turns a repeated mistake into an automatic check, and proves on the real mistake that the check catches it. |
-| [retro](skills/retro/SKILL.md) | Type `/mstack:retro`, optionally with "trim my CLAUDE.md" | Records lessons where they belong and removes useless or duplicate rules. Lists changes first and edits only after you agree. |
+| [retro](skills/retro/SKILL.md) | Type `/mstack:retro`, optionally with "trim my CLAUDE.md" or "which skills did I use in the last 3 days" | Records lessons where they belong, removes useless or duplicate rules, and counts skill use across sessions, keeping loaded, used, and verified apart. Lists changes first and edits only after you agree. |
 | [browse](skills/browse/SKILL.md) | "look at the page I have open" / "click through this site" | Controls Chrome and checks each step. Highlights the target and shows the AI's next action beside the cursor. Remembers site notes and runs saved flows. For your own app, it runs existing tests first and checks what they miss. Includes the local browser controller. Requires Chrome and [uv](https://docs.astral.sh/uv/getting-started/installation/). |
 
 ### How Skills Compose
