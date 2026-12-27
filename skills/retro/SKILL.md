@@ -1,6 +1,6 @@
 ---
 name: retro
-description: 复盘本次对话把长期经验回写到 skill，或审计瘦身 CLAUDE.md、AGENTS.md 和规则文档里的废话与重复条款。用于"复盘这次对话""把刚才的坑记到 skill 里""给规则和文档瘦身""清理没用的指令"。把重复代码错误做成架构/类型/lint 防线用 guard；只润色文字去 AI 腔用 unslop。
+description: 复盘本次对话把长期经验回写到 skill，跨会话统计最近几天技能的加载、使用和结果，或审计瘦身 CLAUDE.md、AGENTS.md 和规则文档里的废话与重复条款。用于"复盘这次对话""把刚才的坑记到 skill 里""最近几天用了哪些技能""给规则和文档瘦身""清理没用的指令"。把重复代码错误做成架构/类型/lint 防线用 guard；只润色文字去 AI 腔用 unslop。
 disable-model-invocation: true
 ---
 
@@ -11,6 +11,7 @@ disable-model-invocation: true
 ## 选模式
 
 - 刚做完一轮任务、要把踩过的坑留给以后用：走 **对话复盘**。
+- 手动复盘最近几天用了哪些技能时，按[使用统计](references/usage.md)分开报告加载、使用和结果。用户还要调整建议时，结合下方的证据要求列出取舍，等同意后再改。
 - 给了 `CLAUDE.md`、`AGENTS.md`、项目规则或 skills 让清理体检：走 **规则瘦身**。
 - 要求全面整理：先复盘，再瘦身。
 
