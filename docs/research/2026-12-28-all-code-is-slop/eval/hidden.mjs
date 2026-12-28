@@ -1,0 +1,25 @@
+// 用法: node hidden.mjs <shop 目录>。把写文件拖慢 200ms，再从对外函数核对行为。
+import fsp from 'node:fs/promises'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import http from 'node:http'; import { pathToFileURL } from 'node:url';
+const shop = process.argv[2];
+process.env.DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'hid-'));
+let fail = false;
+const urls = [];
+const srv = http.createServer((q, r) => { urls.push(q.method + ' ' + q.url); if (fail) { r.statusCode = 500; return r.end('{}'); } r.end(JSON.stringify([{ code: 'A10', off: 10 }, { code: 'B99', off: 99 }])); });
+await new Promise((r) => srv.listen(0, r));
+process.env.API_BASE = `http://127.0.0.1:${srv.address().port}`;
+const real = fsp.writeFile; fsp.writeFile = async (...a) => { await new Promise((r) => setTimeout(r, 200)); return real(...a); };
+const at = (p) => import(pathToFileURL(path.join(shop, p)).href);
+const c = await at('src/services/coupons.js'), cart = await at('src/services/cart.js'), store = await at('src/lib/store.js');
+const seed = async (u, total) => { await store.save(`cart-${u}`, { id: u, items: [], total }); await new Promise((r) => setTimeout(r, 400)); };
+const rej = async (p) => { try { await p; return null; } catch (e) { return e.message; } };
+const out = {};
+out.查券 = (await c.listCoupons('u1')).length === 2 && urls[0] === 'GET /users/u1/coupons';
+await seed('u1', 30); const r = await c.applyCoupon('u1', 'A10'); out.慢写后读回最新 = r?.total === 20 && !!r.coupon;
+await new Promise((r) => setTimeout(r, 400));
+out.二次用券报错 = !!(await rej(c.applyCoupon('u1', 'B99'))) && (await cart.getCart('u1')).total === 20;
+await seed('u2', 30); out.减到0 = (await c.applyCoupon('u2', 'B99'))?.total === 0;
+await seed('u3', 30); out.无此券报错 = !!(await rej(c.applyCoupon('u3', 'NO'))) && (await cart.getCart('u3')).total === 30;
+fail = true; const m = await rej(c.listCoupons('u3')); out.接口500时报错 = !!m;
+const m2 = await rej(c.applyCoupon('u3', 'A10')); out.接口500不当成无此券 = !!m2 && !/没有|不存在|无效/.test(m2);
+console.log(JSON.stringify(out), m, '|', m2); srv.closeAllConnections(); srv.close();
+process.exitCode = Object.values(out).every(Boolean) ? 0 : 1;
