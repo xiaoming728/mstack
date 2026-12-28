@@ -5,6 +5,7 @@ import { parseReadme } from "./readme.mjs";
 
 export const REPO = "https://github.com/xiaoming728/mstack";
 export const BLOG = "https://xiaoming728.com";
+export const PROMPT = "https://prompt.xiaoming728.com";
 
 export const LOCALES = {
   en: {
