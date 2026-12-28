@@ -243,9 +243,9 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .group { grid-template-columns: 1fr; gap: 16px; margin-top: 56px; }
   .group h3 { font-size: 22px; }
 }
+@media (max-width: 760px) { .nav nav { gap: 0; } .nav nav > a, summary { padding: 0 9px; } }
 @media (max-width: 640px) {
   .wide { display: none !important; }
-  .nav nav { gap: 0; } .nav nav > a, summary { padding: 0 9px; }
   .group li { grid-template-columns: 1fr; gap: 6px; }
   .group li > a { display: inline-flex; align-items: center; min-height: 44px; }
   .install pre { font-size: 14px; }
