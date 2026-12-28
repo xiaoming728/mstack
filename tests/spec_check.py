@@ -29,6 +29,8 @@ def swap(old, new):
     return GOOD.replace(old, new)
 
 
+TREE = re.search(r"```text\n(.*?)\n```", GOOD, re.S).group(1)
+FLAT = "├── frontend/pages/Search.ts  [修改] 搜索页\n└── frontend/query.ts  [参考] 拼参数"
 T2 = TASK.replace("T-001", "T-002").replace("| 无 |", "| T-001 |")
 ROW = next(line for line in GOOD.splitlines() if line.startswith("| `audit-search-log`"))
 IMPL = next(line for line in GOOD.splitlines() if line.startswith("- R-002 →"))
@@ -69,7 +71,14 @@ CASES = [
     ("full", swap("| R-001 | 无 |", "| R-001 | T-001 |"), [], {}, "循环"),
     ("full", swap("| R-001 | 无 |", "| R-001 | T-009 |"), [], {}, "前置任务不存在"),
     ("full", swap(TASK, TASK + "\n" + T2.replace("| R-001 |", "| 无 |")), [], {}, "也没有任务依赖它"),
-    ("full", swap("[修改] 新增", "新增"), [], {}, "文件树每行"),
+    ("full", swap("[修改] 项目搜索页", "项目搜索页"), [], {}, "文件树每行"),
+    ("full", swap(TREE, FLAT), [], {}, "文件树不能平铺路径"),
+    ("full", swap(TREE, "├── Search.ts  [修改] 搜索页\n└── query.ts  [参考] 拼参数"), [], {}, "文件树没有目录层级"),
+    ("full", swap("│   ├── Search.ts ", "├── Search.ts ").replace("│   └── Search.test.ts", "├── Search.test.ts"), [], {}, "目录下面没有缩进的文件：pages/"),
+    ("full", swap(TREE, TREE.replace(" 拼查询参数；复用 buildQuery() 的默认参数", "")), [], {}, "写它的作用：query.ts"),
+    ("full", swap(TREE, TREE.replace("query.ts            [参考] ", "[参考] query.ts  # ")), [], {}, None),
+    ("full", swap(TREE, TREE + "\n\n./\n└── package.json  [参考] 依赖和脚本"), [], {}, None),
+    ("full", swap(TREE, TREE.replace("└── query.ts", "├── legacy/  [删除] 旧搜索页，整个目录删掉\n└── query.ts")), [], {}, None),
     ("full", swap(TASK, ""), [], {}, "没有任务"),
     ("impl", GOOD, ["--code", "a.md", *MAP], {**AFTER, "a.md": "R-001"}, "没有可扫描的文件"),
     ("impl", GOOD, ["--code", "a.ts", *MAP], {**AFTER, "a.ts": "R-0011"}, "找不到的需求"),

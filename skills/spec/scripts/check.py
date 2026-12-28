@@ -164,13 +164,33 @@ def check_need(sections, reqs, prototypes, errors):
 
 
 def check_tree(lines, errors):
-    entries = [m.group(1).strip() for line in lines if (m := TREE_LINE.match(line))]
-    files = [e for e in entries if not e.split()[0].endswith("/")]
+    """文件树要有目录层级；每个文件标改动并写作用。目录行以 / 结尾。"""
+    entries, has_dir = [], False
+    for line in lines:
+        if m := TREE_LINE.match(line):
+            body = m.group(1).strip()
+            name, *rest = TREE_TAG.sub(" ", body).split() or [""]
+            entries.append((m.start(1), body, name, " ".join(rest)))
+            has_dir |= name.endswith("/")
+        elif re.match(r"\s*[^\s`#|│-]\S*/(\s|$)", line):
+            has_dir = True
+    files = [e for e in entries if not e[2].endswith("/")]
     if not files:
         errors.append("「技术设计」缺少文件树（├── / └──，一行一个文件）")
-    for entry in files:
-        if not TREE_TAG.search(entry) or re.search(r"[、,，{}]", entry.split()[0]):
-            errors.append(f"文件树每行写一个文件并标 [新增]/[修改]/[删除]/[参考]：{entry}")
+    elif not has_dir:
+        errors.append("文件树没有目录层级：目录单独一行、以 / 结尾，文件缩进在所属目录下")
+    for number, (depth, body, name, purpose) in enumerate(entries):
+        if name.endswith("/"):
+            child = entries[number + 1][0] if number + 1 < len(entries) else 0
+            if child <= depth and not TREE_TAG.search(body):
+                errors.append(f"文件树的目录下面没有缩进的文件：{body}")
+            continue
+        if not TREE_TAG.search(body) or re.search(r"[、,，{}]", name):
+            errors.append(f"文件树每行写一个文件并标 [新增]/[修改]/[删除]/[参考]：{body}")
+        if re.search(r"[/\\]", name):
+            errors.append(f"文件树不能平铺路径，把目录拆成上级行再缩进：{body}")
+        if purpose.strip(" #：:—-") in EMPTY:
+            errors.append(f"文件树每个文件后面要写它的作用：{body}")
 
 
 def check_full(sections, reqs, features, decisions, tasks, errors):
