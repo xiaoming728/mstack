@@ -132,7 +132,7 @@ Most coding-agent failures fall into three buckets:
 
 | Skill | Say | What it does |
 | --- | --- | --- |
-| [build](skills/build/SKILL.md) | "start building from spec" / "do T-002" | **Entry.** Executes the `spec.md` task table in order, runs tests, updates progress, hands off to review and verification, and asks before updating the feature map. |
+| [build](skills/build/SKILL.md) | "start building from spec" / "do T-002" | **Entry.** Executes the `spec.md` task table in order, runs tests, updates progress, and hands off to review and verification. |
 | [design](skills/design/SKILL.md) | "design the interface first" / "compare architectures" | Defines module boundaries, interfaces, and data structures before coding; compares at least two distinct designs for non-trivial changes. |
 | [tdd](skills/tdd/SKILL.md) | "use TDD" / "write a failing test first" | Writes a failing behavior test from requirements first, then minimal code to pass, one behavior at a time. |
 | [debug](skills/debug/SKILL.md) | "debug this error" / "find why X is slow" | Builds a reliable reproduction command first, narrows down the root cause with evidence, then fixes and locks it with a regression test. |
@@ -164,7 +164,7 @@ See the [workflow diagram](#get-started) above for the full picture.
 
 - **`think`** calls `reframe`, `research`, `grill`, `define`, and `demo` based on what is missing, then hands off to `spec`.
 - **`spec`** calls `grill`, `define`, `demo`, `unslop`, and references the feature map maintained by `map`, then hands off to `build`.
-- **`build`** calls `design`, `tdd`, and `debug` as needed, checks shared changes with `impact`, finishes with `review` and `verify`, and asks whether to update the feature map via `map`. When you want to release, it prompts you to type `/mstack:ship`.
+- **`build`** calls `design`, `tdd`, and `debug` as needed, checks shared changes with `impact`, and hands off to `review` and `verify`. Once tests pass on a dedicated development branch or in a dedicated worktree, `map` can create or update the affected entries on the current branch without asking. On other branches, `build` asks first. When you want to release, it prompts you to type `/mstack:ship`.
 - **`verify`** uses `browse` for web checks. For local pages, `demo`, `show`, `debug`, and `map` also use its isolated Chrome mode.
 - **`show`** runs the text in its diagrams and pages through `unslop` before delivery.
 - **`retro`** passes rules that can be checked automatically to `guard`, once you agree.

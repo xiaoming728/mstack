@@ -162,7 +162,7 @@ text{font-family:system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'PingFang 
 <rect x="724" y="772" width="196" height="76" rx="9" class="card"/>
 <text x="736" y="795" class="name">map</text>
 <text x="908" y="794" class="calls" text-anchor="end">供 spec 用</text>
-<text x="736" y="816" class="what">你同意后更新功能地图</text>
+<text x="736" y="816" class="what">创建或更新功能地图</text>
 <text x="736" y="836" class="say">“更新功能地图”</text>
 </g>
 <rect x="724" y="772" width="196" height="76" rx="9" class="hl brief" style="animation-delay:8s"/>

@@ -162,7 +162,7 @@ text{font-family:system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'PingFang 
 <rect x="724" y="772" width="196" height="76" rx="9" class="card"/>
 <text x="736" y="795" class="name">map</text>
 <text x="908" y="794" class="calls" text-anchor="end">read by spec</text>
-<text x="736" y="816" class="what">Updates map if you agree</text>
+<text x="736" y="816" class="what">Creates or updates maps</text>
 <text x="736" y="836" class="say">“Update the map”</text>
 </g>
 <rect x="724" y="772" width="196" height="76" rx="9" class="hl brief" style="animation-delay:8s"/>

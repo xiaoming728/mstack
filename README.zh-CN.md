@@ -18,7 +18,7 @@ AI 写代码很快，但同样很快就会做错方向、跳过验证，或者�
 
 - 想法还没定方向、要不要做还不确定：用 **`think`**，先查清现状，给你一个能拍板的方案。
 - 方向定了、要对齐需求和任务：用 **`spec`**，产出一份包含目标、功能地图、需求与验收、决策、技术设计和任务表的 `spec.md`。
-- `spec.md` 已定稿、准备开干：用 **`build`**，逐项开发、跑测试，再交 `review` 和 `verify`，最后问你要不要更新功能地图。
+- `spec.md` 已定稿、准备开干：用 **`build`**，逐项开发、跑测试，再交 `review` 和 `verify`。
 - 验收过了、准备发版：输入 **`/mstack:ship`**，合入集成分支、写发版清单、提 PR，停在等你合并那一步。
 
 ```text
@@ -132,7 +132,7 @@ mkdir -p ~/.agents/skills && cp -R mstack/skills/* ~/.agents/skills/   # 共享�
 
 | 技能 | 平时怎么说 | 做什么 |
 | --- | --- | --- |
-| [build](skills/build/SKILL.md) | “按 spec 开始开发” / “把 T-002 做了” | **入口**。按 `spec.md` 任务表逐项开发、测试、更新进度，交审查和验收，最后询问是否用 `map` 更新功能地图。 |
+| [build](skills/build/SKILL.md) | “按 spec 开始开发” / “把 T-002 做了” | **入口**。按 `spec.md` 任务表逐项开发、测试、更新进度，交审查和验收。 |
 | [design](skills/design/SKILL.md) | “先定接口和数据结构” / “比较两种结构” | 写代码前定模块边界、接口和数据结构，非简单改动至少比较两种结构。 |
 | [tdd](skills/tdd/SKILL.md) | “用 TDD 做” / “先写测试再改” | 先写会失败的行为测试，再写刚好通过的代码，一次只做一个行为。 |
 | [debug](skills/debug/SKILL.md) | “帮我查查报错” / “列表为什么变慢了” | 先做出稳定复现命令，拿证据找根因，再修复并补回归测试。 |
@@ -164,7 +164,7 @@ mkdir -p ~/.agents/skills && cp -R mstack/skills/* ~/.agents/skills/   # 共享�
 
 - **`think`** 按缺口调用 `reframe`、`research`、`grill`、`define`、`demo`，拍板后接 `spec`。
 - **`spec`** 按需调用 `grill`、`define`、`demo`、`unslop`，读取 `map` 维护的功能地图，定稿后接 `build`。
-- **`build`** 开发时按需调用 `design`、`tdd`、`debug`，改公共接口或数据格式时用 `impact`，依次交 `review` 和 `verify`，交付时询问是否调用 `map` 更新功能地图。要发版时提示你输入 `/mstack:ship`。
+- **`build`** 开发时按需调用 `design`、`tdd`、`debug`，改公共接口或数据格式时用 `impact`，依次交 `review` 和 `verify`。开发测试通过后，独立开发分支或独立 worktree 可直接用 `map` 在当前分支创建或更新本次涉及的功能地图。其他分支先问你。要发版时提示你输入 `/mstack:ship`。
 - **`verify`** 用 `browse` 验收网页。`demo`、`show`、`debug` 和 `map` 需要操作本机页面时也用它的隔离模式。
 - **`show`** 画完后用 `unslop` 改一遍图里和页面上的文字。
 - **`retro`** 发现能自动检查的规则，经你同意后交给 `guard`。
