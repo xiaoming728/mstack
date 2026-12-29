@@ -55,7 +55,7 @@ description: 把需求写成一份可直接开发的 spec.md：目标、功能�
 - 验收命令写目标仓库里能直接运行的。本技能的 `check.py` 由你来跑，不写进任务，执行者那边没有它。
 - 技术选型你来定，直接标「已定」并写理由。用户说过按推荐的，后面冒出的同类小决定也照推荐定，不再回头问。
 - 执行者只看得到 `spec.md`，所以在任务里写明需求编号留在哪：界面元素加 `data-req="R-001"`，非界面需求写进测试名。
-- 功能地图不在开发任务里自动改：开发和验收完成后，由 `build` 询问用户是否调用 `map` 同步更新。
+- 不把同步功能地图列为开发任务。开发测试通过后，由 `build` 按分支情况调用 `map`。
 - 两个任务会写同一个文件时，加前置关系让它们串行。
 
 完成标准：`check.py full` 通过，执行者只读 `spec.md` 和里面引用的文件就能开工，不必回来问。
@@ -82,7 +82,7 @@ description: 把需求写成一份可直接开发的 spec.md：目标、功能�
 ```sh
 python3 "$skill_dir/scripts/check.py" need spec.md --map <features 目录> --prototype prototype/index.html   # 没有地图或原型就省略对应参数
 python3 "$skill_dir/scripts/check.py" full spec.md --map <features 目录>   # 通过后会列出可并行的执行波次
-python3 "$skill_dir/scripts/check.py" impl spec.md --code src tests   # 开发完成后查漏做的需求；用户同意用 map 更新地图后可加 --map <features 目录> 一起核对
+python3 "$skill_dir/scripts/check.py" impl spec.md --code src tests   # 开发完成后查漏做的需求；已创建或更新地图时加 --map <features 目录> 一起核对
 ```
 
 脚本只查编号、功能地图、实现地图和任务有没有漏项、依赖是否成环，内容对不对仍要你对照源材料看一遍。`spec.md` 里给人看的文字交稿前用 `unslop` 过一遍，编号、表头和命令不动。交稿时说明核对结果和没有验证的部分。

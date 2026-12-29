@@ -18,7 +18,7 @@ AI 寫程式很快，但也同樣很快會做錯方向、跳過驗證，或改�
 
 - 想法還沒定案、不確定值不值得做：用 **`think`**，先查清現況，給出一份能拍板的方案。
 - 方向已定、需要對齊需求與任務：用 **`spec`**，產出一份包含目標、功能地圖、需求與驗收、決策、技術設計與任務表的 `spec.md`。
-- `spec.md` 已定稿、準備動工：用 **`build`**，逐項開發、跑測試，再交給 `review` 與 `verify`，最後詢問要不要更新功能地圖。
+- `spec.md` 已定稿、準備動工：用 **`build`**，逐項開發、跑測試，再交給 `review` 與 `verify`。
 - 驗收過了、準備發版：輸入 **`/mstack:ship`**，合入整合分支、寫發版清單、提 PR，停在等你合併那一步。
 
 ```text
@@ -132,7 +132,7 @@ mkdir -p ~/.agents/skills && cp -R mstack/skills/* ~/.agents/skills/   # 共用�
 
 | 技能 | 平常怎麼說 | 做什麼 |
 | --- | --- | --- |
-| [build](skills/build/SKILL.md) | 「照 spec 開始開發」 / 「做 T-002」 | **入口**。按 `spec.md` 任務表逐項開發、測試、更新進度，交審查與驗收，最後詢問是否用 `map` 更新功能地圖。 |
+| [build](skills/build/SKILL.md) | 「照 spec 開始開發」 / 「做 T-002」 | **入口**。按 `spec.md` 任務表逐項開發、測試、更新進度，交審查與驗收。 |
 | [design](skills/design/SKILL.md) | 「先定介面與資料結構」 / 「比較兩種架構」 | 寫碼前定下模組邊界、介面與資料結構，非小改至少比較兩種結構。 |
 | [tdd](skills/tdd/SKILL.md) | 「用 TDD 做」 / 「先寫測試再改」 | 先寫會失敗的行為測試，再寫剛好通過的程式碼，一次處理一個行為。 |
 | [debug](skills/debug/SKILL.md) | 「查一下報錯」 / 「為什麼變慢了」 | 先建立可穩定重現的指令，用證據找根因，修復後補回歸測試。 |
@@ -164,7 +164,7 @@ mkdir -p ~/.agents/skills && cp -R mstack/skills/* ~/.agents/skills/   # 共用�
 
 - **`think`** 依缺口呼叫 `reframe`、`research`、`grill`、`define`、`demo`，拍板後接 `spec`。
 - **`spec`** 依需要呼叫 `grill`、`define`、`demo`、`unslop`，讀取 `map` 維護的功能地圖，定稿後接 `build`。
-- **`build`** 實作時按需呼叫 `design`、`tdd`、`debug`，改動共用介面或資料格式時加跑 `impact`，依序交給 `review` 與 `verify`，交付時詢問是否呼叫 `map` 更新功能地圖。要發版時提示你輸入 `/mstack:ship`。
+- **`build`** 實作時按需呼叫 `design`、`tdd`、`debug`，改動共用介面或資料格式時加跑 `impact`，依序交給 `review` 與 `verify`。開發測試通過後，獨立開發分支或獨立 worktree 可直接用 `map` 在目前分支建立或更新這次涉及的功能地圖。其他分支先問你。要發版時提示你輸入 `/mstack:ship`。
 - **`verify`** 用 `browse` 驗收網頁。`demo`、`show`、`debug` 和 `map` 需要操作本機頁面時也用它的隔離模式。
 - **`show`** 畫完後用 `unslop` 改一遍圖裡和頁面上的文字。
 - **`retro`** 發現能自動檢查的規則，經你同意後交給 `guard`。

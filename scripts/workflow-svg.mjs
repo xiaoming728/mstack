@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 生成 README 用的工作流图：docs/workflow{,.zh-CN,.zh-TW}.svg。改了技能的用法或调用关系，改下面的文字再跑 node scripts/workflow-svg.mjs。
 import { writeFileSync } from "node:fs";
+import { AFTER_BUILD } from "../site/src/lib/flow.mjs";
 
 // 每个技能：[什么时候用、做什么, 平时怎么说]。CMD 里的只能输入命令启动。
 const CMD = new Set(["ship", "arena", "swarm", "retro"]);
@@ -17,7 +18,7 @@ const T = {
     s: { reframe: ["说得出感觉，说不出要什么", "“我不知道这叫什么”"], research: ["查事实、现状和历史原因", "“当初为什么这么改”"], grill: ["有几个决定只能你做", "“追问我，问清楚”"],
       define: ["概念或数字口径没定", "“这个指标怎么算”"], demo: ["看文字判断不了，要试", "“做几版原型看看”"], unslop: ["交稿前去掉 AI 腔", "“改得像人写的”"],
       design: ["先定接口和数据结构", "“比较两种架构”"], tdd: ["先写会失败的测试，再写代码", "“先写测试再改”"], debug: ["先复现，再找根因、修复", "“查一下为什么报错”"], impact: ["查改动会弄坏哪里", "“这样改安全吗”"],
-      review: ["审代码，只留有证据的", "“review 这个分支”"], verify: ["对照需求，真的跑一遍", "“帮我验收”"], map: ["你同意后更新功能地图", "“更新功能地图”"],
+      review: ["审代码，只留有证据的", "“review 这个分支”"], verify: ["对照需求，真的跑一遍", "“帮我验收”"], map: ["创建或更新功能地图", "“更新功能地图”"],
       show: ["把流程、改动画出来", "“画出来给我看”"], browse: ["操作真实浏览器", "“打开网页点一下”"], guard: ["把反复犯的错做成检查", "“上次说过又犯了”"],
       retro: ["复盘，给规则瘦身", ""], arena: ["几份方案比稿，融成一份", ""], swarm: ["拆成几路同时做", ""] } },
   "zh-TW": {
@@ -30,7 +31,7 @@ const T = {
     s: { reframe: ["說得出感覺，說不出要什麼", "「我不知道這叫什麼」"], research: ["查事實、現況和歷史原因", "「當初為什麼這樣做」"], grill: ["有幾個決定只能你做", "「追問我，問清楚」"],
       define: ["概念或數字口徑沒定", "「這個指標怎麼算」"], demo: ["看文字判斷不了，要試", "「做幾版原型看看」"], unslop: ["交稿前去掉 AI 腔", "「改得像人寫的」"],
       design: ["先定介面和資料結構", "「比較兩種架構」"], tdd: ["先寫會失敗的測試，再寫程式", "「先寫測試再改」"], debug: ["先重現，再找根因、修復", "「查一下為什麼報錯」"], impact: ["查改動會弄壞哪裡", "「這樣改安全嗎」"],
-      review: ["審程式碼，只留有證據的", "「review 這個分支」"], verify: ["對照需求，真的跑一遍", "「幫我驗收」"], map: ["你同意後更新功能地圖", "「更新功能地圖」"],
+      review: ["審程式碼，只留有證據的", "「review 這個分支」"], verify: ["對照需求，真的跑一遍", "「幫我驗收」"], map: ["建立或更新功能地圖", "「更新功能地圖」"],
       show: ["把流程、改動畫出來", "「畫出來給我看」"], browse: ["操作真實瀏覽器", "「打開網頁點一下」"], guard: ["把反覆犯的錯做成檢查", "「上次說過又犯了」"],
       retro: ["回顧，幫規則瘦身", ""], arena: ["幾份方案比稿，融成一份", ""], swarm: ["拆成幾路同時做", ""] } },
   en: {
@@ -43,7 +44,7 @@ const T = {
     s: { reframe: ["Names a vague feeling", "“What is this called?”"], research: ["Finds facts and history", "“Why was it built so?”"], grill: ["Asks what only you decide", "“Grill me on this”"],
       define: ["Settles terms and metrics", "“How is this counted?”"], demo: ["Lets you try it first", "“Mock up a few options”"], unslop: ["Removes AI tone", "“Make it sound human”"],
       design: ["Sets interfaces and data first", "“Compare two designs”"], tdd: ["Failing test first, then code", "“Write the test first”"], debug: ["Reproduces, finds cause, fixes", "“Why is this failing?”"], impact: ["Finds what a change breaks", "“Is this change safe?”"],
-      review: ["Keeps proven issues only", "“Review this branch”"], verify: ["Runs it against the spec", "“Is it really done?”"], map: ["Updates map if you agree", "“Update the map”"],
+      review: ["Keeps proven issues only", "“Review this branch”"], verify: ["Runs it against the spec", "“Is it really done?”"], map: ["Creates or updates maps", "“Update the map”"],
       show: ["Draws flows and changes", "“Draw this for me”"], browse: ["Drives a real browser", "“Click through this site”"], guard: ["Turns mistakes into checks", "“You did it again”"],
       retro: ["Reviews work, trims rules", ""], arena: ["Rival drafts, one result", ""], swarm: ["Splits work, runs at once", ""] } },
 };
@@ -93,7 +94,7 @@ function draw(lang) {
   ["design", "tdd", "debug", "impact"].forEach((s, i) => card(s, X2[i % 2], y + 36 + 84 * (i >> 1), W2));
   text(288, y + 222, t.p4, "label");
   // 三张卡之间留 24 的空隙放箭头
-  ["review", "verify", "map"].forEach((s, i) => { card(s, 288 + 218 * i, y + 234, 196); hl(288 + 218 * i, y + 234, 196, 76, 9, 7 + 0.5 * i, "brief"); if (i) line(`M${266 + 218 * i} ${y + 272}h18`); });
+  AFTER_BUILD.forEach((s, i) => { card(s, 288 + 218 * i, y + 234, 196); hl(288 + 218 * i, y + 234, 196, 76, 9, 7 + 0.5 * i, "brief"); if (i) line(`M${266 + 218 * i} ${y + 272}h18`); });
   next(y + 322, t.ok[2], 2); y += 366;
   stage("ship", y, 124); panel(y, 124, t.p5); text(288, y + 62, t.shipDo[0], "step"); text(288, y + 90, t.shipDo[1], "what");
   y += 148;
