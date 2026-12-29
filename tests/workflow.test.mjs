@@ -10,13 +10,30 @@ test("build 只在开发测试通过的独立分支或 worktree 直接写本次�
   const build = readFileSync(new URL("skills/build/SKILL.md", root), "utf8");
   const checks = build.split("### 3. 整体检查")[1]?.split("### 4.")[0] ?? "";
   const hint = "在 build 整体检查中，开发测试通过后允许独立开发分支或独立 worktree 在当前分支直接创建或更新本次功能地图，其他分支先问用户";
+  assert.match(checks, /^若用户可感知的功能有变动，列出受影响的功能地图文件。/m, "build 应对用户可感知的功能变动列出受影响的地图");
   assert.ok(checks.includes("开发测试通过后，在本次任务的独立开发分支或独立 worktree 中，可在当前分支直接用 `map` 创建或更新本次涉及的功能地图，无需再问。"), hint);
   assert.ok(checks.includes("其他分支或无法确认是否独立时，先问用户，获准再写。"), hint);
   assert.match(checks, /测试未通过或没跑时不自动写/, "在 build 写明测试未通过或没跑时不自动写地图");
   const map = readFileSync(new URL("skills/map/SKILL.md", root), "utf8");
   assert.ok(map.includes("只在当前工作目录同步本次涉及的功能和索引，首次建图也按这个范围写。"), "map 首次建图也只写当前工作目录中本次涉及的功能");
   assert.doesNotMatch(map, /(?:^|。)小项目写全/m, "仅用户要求全项目建图时才写全小项目");
-  assert.match(build, /check\.py impl [^\n]*--code [^\n]*--map /, "写完地图后用 check.py impl --code … --map … 核对");
+  assert.match(checks, /check\.py impl [^\n]*--code [^\n]*--map /, "写完地图后用 check.py impl --code … --map … 核对");
+  assert.ok(checks.includes("把已改的地图一起交给审查和验收。"), "build 交审时应包含已改的功能地图");
+});
+
+test("三语 README 和 show 的手机、桌面说明分别写明其他分支先问", () => {
+  const rules = [
+    ["README.md", "Once tests pass on a dedicated development branch or in a dedicated worktree, `map` can create or update the affected entries on the current branch without asking. On other branches, `build` asks first."],
+    ["README.zh-CN.md", "开发测试通过后，独立开发分支或独立 worktree 可直接用 `map` 在当前分支创建或更新本次涉及的功能地图。其他分支先问你。"],
+    ["README.zh-TW.md", "開發測試通過後，獨立開發分支或獨立 worktree 可直接用 `map` 在目前分支建立或更新這次涉及的功能地圖。其他分支先問你。"],
+  ];
+  for (const [file, rule] of rules) {
+    const line = readFileSync(new URL(file, root), "utf8").split("\n").find(line => line.startsWith("- **`build`**"));
+    assert.ok(line?.includes(rule), `${file} 的 build 调用关系应写明：${rule}`);
+  }
+  const flow = readFileSync(new URL("skills/show/assets/flow.html", root), "utf8");
+  assert.match(flow, /class="m-step-desc">开发测试通过后，独立开发分支或独立 worktree 可直接写，其他分支先问你。<\/p>/, "show 手机步骤应写明其他分支先问");
+  assert.match(flow, /<p>开发测试通过后，独立开发分支或独立 worktree 可在当前分支直接创建或更新本次涉及的功能地图。其他分支先问你。<\/p>/, "show 规则卡应写明其他分支先问");
 });
 
 function findMapConflict(text) {
