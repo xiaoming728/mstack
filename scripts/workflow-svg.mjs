@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 生成 README 用的工作流图：docs/workflow{,.zh-CN,.zh-TW}.svg。改了技能的用法或调用关系，改下面的文字再跑 node scripts/workflow-svg.mjs。
 import { writeFileSync } from "node:fs";
+import { AFTER_BUILD } from "../site/src/lib/flow.mjs";
 
 // 每个技能：[什么时候用、做什么, 平时怎么说]。CMD 里的只能输入命令启动。
 const CMD = new Set(["ship", "arena", "swarm", "retro"]);
@@ -93,7 +94,7 @@ function draw(lang) {
   ["design", "tdd", "debug", "impact"].forEach((s, i) => card(s, X2[i % 2], y + 36 + 84 * (i >> 1), W2));
   text(288, y + 222, t.p4, "label");
   // 三张卡之间留 24 的空隙放箭头
-  ["review", "verify", "map"].forEach((s, i) => { card(s, 288 + 218 * i, y + 234, 196); hl(288 + 218 * i, y + 234, 196, 76, 9, 7 + 0.5 * i, "brief"); if (i) line(`M${266 + 218 * i} ${y + 272}h18`); });
+  AFTER_BUILD.forEach((s, i) => { card(s, 288 + 218 * i, y + 234, 196); hl(288 + 218 * i, y + 234, 196, 76, 9, 7 + 0.5 * i, "brief"); if (i) line(`M${266 + 218 * i} ${y + 272}h18`); });
   next(y + 322, t.ok[2], 2); y += 366;
   stage("ship", y, 124); panel(y, 124, t.p5); text(288, y + 62, t.shipDo[0], "step"); text(288, y + 90, t.shipDo[1], "what");
   y += 148;
